@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang='es'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Viajero Hostels · Dashboard de Performance · Abril 2026</title>
+<link href='https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap' rel='stylesheet'>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════════ */
+:root{
+  --orange:   #F04B24;
+  --orange-l: #FDE8E3;
+  --orange-d: #C93A1A;
+  --ok:       #1A9E6E;
+  --ok-l:     #E8F5F0;
+  --warn:     #D07A10;
+  --warn-l:   #FDF3E3;
+  --alert:    #C0392B;
+  --alert-l:  #FDECEA;
+  --blue:     #1565C0;
+  --blue-l:   #E8F0FB;
+  --purple:   #6A1B9A;
+  --purple-l: #F3E5F5;
+  --green:    #2E7D32;
+  --green-l:  #E8F5E9;
+  --co:       #1565C0;
+  --mx:       #1A9E6E;
+  --pe:       #D07A10;
+  --mi:       #7C3AED;
+  --gray:     #585856;
+  --gray-l:   #F6F5F3;
+  --gray-m:   #E8E7E4;
+  --gray-d:   #333332;
+  --black:    #111110;
+  --white:    #FFFFFF;
+  --bd:       #E0DDD8;
+  --bd2:      #C8C5BF;
+  --font:     'DM Sans', sans-serif;
+  --mono:     'DM Mono', monospace;
+  --shadow:   0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg:0 4px 20px rgba(0,0,0,0.12), 0 12px 40px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:15px;color:var(--black);background:#F4F2EF;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* ═══ TOPBAR ══════════════════════════════════ */
+.topbar{
+  background:var(--white);border-bottom:3px solid var(--orange);
+  padding:0 24px;display:flex;align-items:center;gap:20px;
+  height:54px;flex-shrink:0;z-index:200;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.tb-brand h1{font-size:16px;font-weight:900;letter-spacing:-.3px;color:var(--black)}
+.tb-brand h1 span{color:var(--orange)}
+.tb-brand p{font-size:11px;color:var(--gray);margin-top:1px;letter-spacing:.3px}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.bdg{display:inline-flex;align-items:center;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+.bdg-or{background:var(--orange);color:var(--white)}
+.bdg-out{background:transparent;border:1.5px solid var(--bd2);color:var(--gray)}
+
+/* ═══ LAYOUT ═════════════════════════════════ */
+.layout{display:flex;flex:1;overflow:hidden}
+
+/* ═══ SIDEBAR ════════════════════════════════ */
+.sidebar{
+  width:240px;background:var(--white);border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;
+}
+.sb-filters{padding:14px 16px 10px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.fl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fl span{font-size:8px;font-weight:400;color:#AAA;text-transform:none;letter-spacing:0}
+.fg{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.fb{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:500;color:var(--gray);transition:all .13s;user-select:none}
+.fb:hover{background:var(--gray-l)}
+.fb.active{background:var(--gray-l);font-weight:600;color:var(--black)}
+.fb .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.fc{margin-left:auto;font-size:10px;font-weight:700;color:var(--orange)}
+.qf-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:4px}
+.qb{padding:6px 8px;border-radius:5px;font-size:10px;font-weight:700;text-align:center;cursor:pointer;border:1.5px solid transparent;transition:all .13s;line-height:1.3;user-select:none}
+.qb.tp{border-color:#1A9E6E;color:#1A9E6E}
+.qb.tp.active{background:#1A9E6E;color:#fff}
+.qb.ow{border-color:#D07A10;color:#D07A10}
+.qb.ow.active{background:#D07A10;color:#fff}
+.qb.of{border-color:#F04B24;color:#F04B24}
+.qb.of.active{background:#F04B24;color:#fff}
+.qb.br{border-color:#C0392B;color:#C0392B}
+.qb.br.active{background:#C0392B;color:#fff}
+.sw{padding:10px 14px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.si{width:100%;padding:7px 10px;border:1.5px solid var(--bd);border-radius:5px;font-family:var(--font);font-size:12px;color:var(--black);outline:none;transition:border-color .13s}
+.si:focus{border-color:var(--orange)}
+.pl{flex:1;overflow-y:auto;padding:8px 10px}
+.pl::-webkit-scrollbar{width:4px}
+.pl::-webkit-scrollbar-thumb{background:var(--gray-m);border-radius:2px}
+.rh{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:4px;cursor:pointer;margin-bottom:2px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;user-select:none}
+.rh:hover{background:var(--gray-l)}
+.rh-arrow{font-size:9px;color:var(--gray);transition:transform .2s;margin-left:auto}
+.rh.collapsed .rh-arrow{transform:rotate(-90deg)}
+.rps{overflow:hidden;transition:max-height .25s;max-height:500px}
+.rps.collapsed{max-height:0}
+.pr{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 20px;border-radius:4px;cursor:pointer;font-size:13px;transition:all .12s}
+.pr:hover{background:var(--gray-l)}
+.pr.active{background:var(--orange-l)}
+.pq{font-size:8px;font-weight:700;padding:1px 5px;border-radius:2px}
+.pq.tp{background:var(--ok-l);color:var(--ok)}
+.pq.ow{background:var(--warn-l);color:var(--warn)}
+.pq.of{background:var(--orange-l);color:var(--orange)}
+.pq.br{background:var(--alert-l);color:var(--alert)}
+.pq.nd{background:var(--gray-l);color:var(--gray)}
+
+/* ═══ MAIN ═══════════════════════════════════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-tabs{
+  background:var(--white);border-bottom:2px solid var(--bd);
+  display:flex;padding:0 24px;gap:0;flex-shrink:0;
+}
+.mt{
+  padding:14px 18px 12px;font-size:14px;font-weight:600;color:var(--gray);
+  cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;
+  transition:all .13s;white-space:nowrap;letter-spacing:.2px;user-select:none
+}
+.mt:hover{color:var(--black)}
+.mt.active{color:var(--orange);border-bottom-color:var(--orange);font-weight:700}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+.content::-webkit-scrollbar{width:6px}
+.content::-webkit-scrollbar-thumb{background:var(--gray-m);border-radius:3px}
+
+/* ═══ PANELS ═════════════════════════════════ */
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ═══ CARDS ══════════════════════════════════ */
+.card{background:var(--white);border-radius:8px;border:1.5px solid var(--bd);padding:16px;box-shadow:var(--shadow)}
+.card.ok{border-top:3px solid var(--ok)}
+.card.wn{border-top:3px solid var(--warn)}
+.card.al{border-top:3px solid var(--alert)}
+.card.or{border-top:3px solid var(--orange)}
+.card.bl{border-top:3px solid var(--blue)}
+.card.gr{border-top:3px solid var(--green)}
+.card.gy{background:var(--gray-l);border-color:var(--gray-m)}
+.ct{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray);margin-bottom:12px}
+
+/* ═══ GRIDS ══════════════════════════════════ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.fw{grid-column:1/-1}
+
+/* ═══ KPI CARDS ══════════════════════════════ */
+.kpis{display:grid;gap:10px;margin-bottom:16px}
+.kpis-6{grid-template-columns:repeat(6,1fr)}
+.kpis-4{grid-template-columns:repeat(4,1fr)}
+.kpis-3{grid-template-columns:repeat(3,1fr)}
+.kt{background:var(--white);border-radius:8px;border:1.5px solid var(--bd);padding:14px;border-top-width:3px;box-shadow:var(--shadow)}
+.kt.or{border-top-color:var(--orange)}
+.kt.ok{border-top-color:var(--ok)}
+.kt.wn{border-top-color:var(--warn)}
+.kt.al{border-top-color:var(--alert)}
+.kt.bl{border-top-color:var(--blue)}
+.kt.gy{border-top-color:var(--gray)}
+.kt.gr{border-top-color:var(--green)}
+.kl{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray);margin-bottom:6px}
+.kv{font-size:28px;font-weight:900;letter-spacing:-.5px;line-height:1}
+.ks{font-size:12px;color:var(--gray);margin-top:4px}
+.g{color:var(--ok)}.r{color:var(--alert)}.a{color:var(--warn)}.o{color:var(--orange)}
+
+/* ═══ TABLES ═════════════════════════════════ */
+.tbl-wrap{overflow-x:auto;border-radius:6px;border:1.5px solid var(--bd)}
+.dt{width:100%;border-collapse:collapse;font-size:11px;background:var(--white)}
+.dt thead th{
+  font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--gray);padding:8px 10px;text-align:right;border-bottom:2px solid var(--bd);
+  background:var(--gray-l);white-space:nowrap;cursor:pointer;user-select:none
+}
+.dt thead th:first-child{text-align:left}
+.dt thead th:hover{color:var(--orange)}
+.dt thead th[onclick]::after{content:' ↕';color:rgba(180,180,180,0.6);font-size:9px}
+.dt thead th.srt-asc::after{content:' ↑';color:var(--orange)}
+.dt thead th.srt-desc::after{content:' ↓';color:var(--orange)}
+.dt thead th.sorted{color:var(--orange)}
+.dt tbody td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--gray-l);vertical-align:middle}
+.dt tbody td:first-child{text-align:left}
+.dt tbody tr:hover{background:rgba(240,75,36,0.025)}
+.dt tbody tr:last-child td{border-bottom:none}
+.mono{font-family:var(--mono);font-size:13px}
+.nd{color:var(--gray);font-style:italic}
+
+/* ═══ REGION BADGES ══════════════════════════ */
+.reg-co{background:#DBEAFE;color:#1565C0;border:1.5px solid #93C5FD}
+.reg-mx{background:#D1FAE5;color:#065F46;border:1.5px solid #6EE7B7}
+.reg-pe{background:#FEF3C7;color:#92400E;border:1.5px solid #FCD34D}
+.reg-mi{background:#EDE9FE;color:#5B21B6;border:1.5px solid #C4B5FD}
+.rbg{display:inline-flex;align-items:center;padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.5px}
+
+/* ═══ QUAD BADGES ════════════════════════════ */
+.qbg{display:inline-flex;align-items:center;padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700}
+.qbg.tp{background:var(--ok-l);color:var(--ok)}
+.qbg.ow{background:var(--warn-l);color:var(--warn)}
+.qbg.of{background:var(--orange-l);color:var(--orange)}
+.qbg.br{background:var(--alert-l);color:var(--alert)}
+.qbg.nd{background:var(--gray-l);color:var(--gray)}
+
+/* ═══ SIGNAL CARDS ═══════════════════════════ */
+.sig{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:6px;margin-bottom:6px;border-left:3px solid transparent}
+.sig.pos{background:var(--ok-l);border-color:var(--ok)}
+.sig.ng{background:var(--alert-l);border-color:var(--alert)}
+.sig.wn{background:var(--warn-l);border-color:var(--warn)}
+.sig.ex{background:var(--blue-l);border-color:var(--blue)}
+.sig-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.sig-text{font-size:13px;line-height:1.5;color:var(--gray-d)}
+
+/* ═══ REGION MINI CARDS ══════════════════════ */
+.rgm{background:var(--white);border-radius:8px;border:1.5px solid var(--bd);padding:14px;box-shadow:var(--shadow)}
+.rgm.co{border-top:3px solid var(--co)}
+.rgm.mx{border-top:3px solid var(--mx)}
+.rgm.pe{border-top:3px solid var(--pe)}
+.rgm.mi{border-top:3px solid var(--mi)}
+.rgmn{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:6px}
+.rgmv{font-size:24px;font-weight:900;color:var(--orange);letter-spacing:-.5px}
+.rkmr{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rki{display:flex;flex-direction:column}
+.rkl{font-size:9px;font-weight:600;color:var(--gray);letter-spacing:.5px;text-transform:uppercase}
+.rkv{font-size:13px;font-weight:700}
+.rqts{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.rqt{font-size:8px;font-weight:700;padding:2px 6px;border-radius:2px}
+.rqt.tp{background:var(--ok-l);color:var(--ok)}
+.rqt.ow{background:var(--warn-l);color:var(--warn)}
+.rqt.of{background:var(--orange-l);color:var(--orange)}
+.rqt.br{background:var(--alert-l);color:var(--alert)}
+
+/* ═══ FINANCIAL VIEW PILLS ═══════════════════ */
+.fv-pills{display:flex;align-items:center;gap:0;margin-bottom:18px;border-bottom:2px solid var(--bd);padding-bottom:0}
+.fv-lbl{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray);margin-right:14px;padding-bottom:10px}
+.fv-btn{padding:10px 16px;font-size:13px;font-weight:600;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .13s;letter-spacing:.3px;user-select:none;white-space:nowrap}
+.fv-btn:hover{color:var(--black)}
+.fv-btn.active{color:var(--orange);border-bottom-color:var(--orange);font-weight:700}
+
+/* ═══ FV TABLE ═══════════════════════════════ */
+.fv-table{width:100%;border-collapse:collapse;font-size:11px}
+.fv-table thead th{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray);padding:8px 10px;text-align:right;border-bottom:2px solid var(--bd);background:var(--gray-l);white-space:nowrap;cursor:pointer;user-select:none}
+.fv-table thead th:first-child{text-align:left}
+.fv-table thead th:hover{color:var(--orange)}
+.fv-table thead th.srt-asc::after{content:'↑';color:var(--orange);margin-left:3px}
+.fv-table thead th.srt-desc::after{content:'↓';color:var(--orange);margin-left:3px}
+.fv-table thead th[onclick]::after{content:' ↕';color:rgba(180,180,180,0.6);font-size:9px}
+.fv-table thead th.srt-asc::after{content:' ↑';color:var(--orange);color:var(--orange)}
+.fv-table thead th.srt-desc::after{content:' ↓';color:var(--orange)}
+.fv-table tbody td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--gray-l);vertical-align:middle}
+.fv-table tbody td:first-child{text-align:left}
+.fv-table tbody tr:hover{background:rgba(240,75,36,0.025);cursor:pointer}
+.fv-table tbody tr.fv-active{background:var(--orange-l)}
+.fv-tipo{font-size:8px;font-weight:700;padding:1px 5px;border-radius:2px;margin-left:4px}
+.fv-tipo.lfl{background:var(--blue-l);color:var(--blue)}
+.fv-tipo.nueva{background:var(--purple-l);color:var(--purple)}
+.fv-region-sep{background:var(--gray-l);font-weight:700;font-size:10px;letter-spacing:.5px}
+.fv-region-sep td{padding:8px 10px;border-bottom:1px solid var(--bd)}
+
+/* ═══ DETAIL PANEL ═══════════════════════════ */
+.detail-panel{
+  background:#fff9f7;border:2px solid var(--orange);border-radius:8px;
+  padding:20px;margin-bottom:14px;animation:slideIn .2s ease
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.dp-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.dp-name{font-size:20px;font-weight:900;letter-spacing:-.4px}
+.dp-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.dp-close{font-size:11px;font-weight:700;color:var(--gray);cursor:pointer;padding:4px 10px;border:1.5px solid var(--bd2);border-radius:4px;transition:all .13s;flex-shrink:0}
+.dp-close:hover{border-color:var(--orange);color:var(--orange)}
+.dp-blocks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.dp-block{background:var(--white);border:1.5px solid var(--bd);border-radius:6px;padding:12px;border-top-width:2px}
+.dp-block-title{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray);margin-bottom:8px}
+.dp-row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--gray-l)}
+.dp-row:last-child{border-bottom:none}
+.dp-label{font-size:9px;color:var(--gray)}
+.dp-val{font-size:11px;font-weight:700}
+.dp-big{font-size:20px;font-weight:900;margin:4px 0 2px}
+.dp-sub{font-size:9px;color:var(--gray)}
+.alert-item{font-size:10px;padding:4px 8px;border-radius:3px;margin-bottom:4px;line-height:1.4}
+.alert-item.r{background:var(--alert-l);color:var(--alert);border-left:3px solid var(--alert)}
+.alert-item.a{background:var(--warn-l);color:var(--warn);border-left:3px solid var(--warn)}
+.alert-item.g{background:var(--ok-l);color:var(--ok);border-left:3px solid var(--ok)}
+
+/* ═══ PROP BANNER ════════════════════════════ */
+.prop-banner{
+  display:flex;align-items:center;gap:10px;padding:8px 20px;
+  background:#fff8f6;border-bottom:2px solid var(--orange);
+  font-size:12px;flex-shrink:0;animation:slideIn .2s ease
+}
+.prop-banner-name{font-size:14px;font-weight:900;color:var(--black)}
+.prop-banner-close{cursor:pointer;font-size:11px;font-weight:700;color:var(--gray);padding:3px 10px;border:1.5px solid var(--bd2);border-radius:4px;margin-left:auto;flex-shrink:0;transition:all .13s}
+.prop-banner-close:hover{border-color:var(--orange);color:var(--orange)}
+
+/* ═══ MATRIX / CUADRANTES ════════════════════ */
+.quad-matrix{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:380px}
+.quad-cell{border-radius:8px;padding:14px;cursor:pointer;position:relative;overflow:hidden;transition:all .15s;border:1.5px solid transparent}
+.quad-cell:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.quad-cell.tp{background:var(--ok-l);border-color:rgba(26,158,110,.3)}
+.quad-cell.ow{background:var(--warn-l);border-color:rgba(208,122,16,.3)}
+.quad-cell.of{background:var(--orange-l);border-color:rgba(240,75,36,.3)}
+.quad-cell.br{background:var(--alert-l);border-color:rgba(192,57,43,.3)}
+.quad-title{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.quad-desc{font-size:10px;color:var(--gray);margin-bottom:10px}
+.quad-tags{display:flex;flex-wrap:wrap;gap:4px}
+.quad-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;background:rgba(255,255,255,.7)}
+.quad-num{font-size:72px;font-weight:900;opacity:.1;position:absolute;bottom:4px;right:12px;line-height:1}
+
+/* ═══ N1 CARDS ═══════════════════════════════ */
+.n1-card{background:var(--white);border:1.5px solid var(--bd);border-left:4px solid var(--alert);border-radius:6px;padding:12px;margin-bottom:8px}
+.n1-ticket{font-size:10px;font-weight:700;color:var(--alert);margin-bottom:3px;font-family:var(--mono)}
+.n1-prop{font-size:14px;font-weight:700;margin-bottom:2px}
+.n1-tipo{font-size:12px;color:var(--gray)}
+.n1-rating{font-size:11px;font-weight:700;color:var(--alert);float:right;margin-top:-22px}
+
+/* ═══ REVINATE BARS ══════════════════════════ */
+.rv-bar-wrap{display:flex;align-items:center;gap:8px}
+.rv-bar{flex:1;height:5px;background:var(--gray-m);border-radius:3px;overflow:hidden}
+.rv-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.rv-fill.g{background:var(--ok)}
+.rv-fill.a{background:var(--warn)}
+.rv-fill.r{background:var(--alert)}
+
+/* ═══ STATUS PILLS ═══════════════════════════ */
+.status{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 8px;border-radius:3px}
+.status.ok{background:var(--ok-l);color:var(--ok)}
+.status.alert{background:var(--alert-l);color:var(--alert)}
+.status.warn{background:var(--warn-l);color:var(--warn)}
+
+/* ═══ OTA DETAIL DROPDOWN ════════════════════ */
+.ota-detail{display:none;margin-top:10px;border:1.5px solid var(--orange);border-radius:5px;padding:12px;background:#fff9f7;animation:slideIn .15s ease}
+.ota-detail.open{display:block}
+
+/* ═══ PROP FILTER BANNER ═════════════════════ */
+#prop-banner{display:none}
+
+/* ═══ SECTION DIVIDER ════════════════════════ */
+.section-hdr{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section-hdr::after{content:'';flex:1;height:1px;background:var(--bd)}
+
+/* ═══ RANKINGS ═══════════════════════════════ */
+.rank-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--gray-l)}
+.rank-item:last-child{border-bottom:none}
+.rank-medal{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.rank-num{font-size:11px;font-weight:700;color:var(--orange);width:18px;text-align:center;flex-shrink:0}
+.rank-name{flex:1;font-size:13px;font-weight:600}
+.rank-val{font-size:13px;font-weight:700;font-family:var(--mono)}
+.rank-sub{font-size:9px;color:var(--gray);margin-left:4px}
+
+/* ═══ WEATHER ════════════════════════════════ */
+.weather-badge{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--gray);padding:4px 10px;background:var(--gray-l);border-radius:20px}
+
+/* ═══ BOTTOM BAR ═════════════════════════════ */
+.bb{padding:7px 24px;background:var(--white);border-top:1px solid var(--bd);font-size:10px;color:var(--gray);display:flex;justify-content:space-between;flex-shrink:0;letter-spacing:.3px}
+
+/* ═══ SCROLLBARS ═════════════════════════════ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gray-m);border-radius:3px}
+
+/* ═══ MISC ═══════════════════════════════════ */
+.hidden{display:none!important}
+/* --- PROPERTY DRAWER --- */
+.prop-drawer{position:fixed;top:0;right:-520px;width:500px;height:100vh;background:var(--white);border-left:2px solid var(--orange);box-shadow:-6px 0 32px rgba(0,0,0,0.18);z-index:999;transition:right .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.prop-drawer.open{right:0}
+.pd-overlay{position:fixed;inset:0;background:rgba(0,0,0,0);z-index:998;pointer-events:none;transition:background .28s}
+.pd-overlay.open{background:rgba(0,0,0,0.22);pointer-events:all}
+.pd-hdr{background:var(--orange);padding:14px 16px;flex-shrink:0}
+.pd-hdr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pd-name{font-size:18px;font-weight:900;color:#fff;letter-spacing:-.3px;flex:1;line-height:1.2}
+.pd-close{background:rgba(255,255,255,.2);border:none;color:#fff;font-size:14px;cursor:pointer;padding:5px 11px;border-radius:4px;font-weight:700;transition:background .13s;flex-shrink:0}
+.pd-close:hover{background:rgba(255,255,255,.35)}
+.pd-tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.pd-body{flex:1;overflow-y:auto;padding:14px 16px}
+.pd-body::-webkit-scrollbar{width:4px}
+.pd-body::-webkit-scrollbar-thumb{background:var(--gray-m);border-radius:2px}
+.pd-sec{margin-bottom:14px}
+.pd-sec-title{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray);margin-bottom:8px;padding-bottom:5px;border-bottom:1.5px solid var(--bd);display:flex;align-items:center;gap:5px}
+.pd-kgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.pd-kgrid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.pd-kcard{border-radius:5px;padding:10px;border-left:3px solid var(--bd2);background:var(--gray-l)}
+.pd-kcard.ok{border-left-color:var(--ok);background:var(--ok-l)}
+.pd-kcard.al{border-left-color:var(--alert);background:var(--alert-l)}
+.pd-kcard.wn{border-left-color:var(--warn);background:var(--warn-l)}
+.pd-kcard.or{border-left-color:var(--orange);background:var(--orange-l)}
+.pd-kcard.bl{border-left-color:var(--blue);background:var(--blue-l)}
+.pd-kcard.gr{border-left-color:var(--green);background:var(--green-l)}
+.pd-kcard.pu{border-left-color:var(--purple);background:var(--purple-l)}
+.pd-klabel{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--gray);margin-bottom:2px}
+.pd-kval{font-size:20px;font-weight:900;letter-spacing:-.4px;line-height:1}
+.pd-ksub{font-size:11px;color:var(--gray);margin-top:2px}
+.pd-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--gray-l)}
+.pd-row:last-child{border-bottom:none}
+.pd-rlabel{font-size:12px;color:var(--gray)}
+.pd-rval{font-size:13px;font-weight:700}
+.pd-alert-bar{padding:7px 10px;border-radius:4px;border-left:3px solid transparent;font-size:10px;line-height:1.5;margin-bottom:5px}
+.pd-alert-bar.r{background:var(--alert-l);border-color:var(--alert);color:var(--alert)}
+.pd-alert-bar.a{background:var(--warn-l);border-color:var(--warn);color:#92400E}
+.pd-alert-bar.g{background:var(--ok-l);border-color:var(--ok);color:#065F46}
+.pd-alert-bar.b{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+.pd-pilar{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.pd-pilar-name{font-size:9px;width:56px;color:var(--gray);flex-shrink:0}
+.pd-pilar-bar{flex:1;height:5px;background:var(--gray-m);border-radius:3px;overflow:hidden}
+.pd-pilar-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.pd-pilar-val{font-size:10px;font-weight:700;width:32px;text-align:right;flex-shrink:0}
+.pd-n1item{border:1.5px solid var(--alert);border-left:4px solid var(--alert);border-radius:4px;padding:8px;margin-bottom:6px;background:var(--alert-l);cursor:pointer}
+.pd-n1item:hover{background:#fdd}
+.pd-footer{padding:8px 16px;border-top:1px solid var(--bd);background:var(--gray-l);flex-shrink:0;font-size:9px;color:var(--gray);display:flex;justify-content:space-between;align-items:center}
+.drv{font-size:10px;padding:8px 12px;border-radius:4px;margin-top:8px;line-height:1.5;border-left:3px solid transparent}
+.drv.or{background:var(--orange-l);border-color:var(--orange);color:var(--gray-d)}
+.drv.al{background:var(--alert-l);border-color:var(--alert);color:var(--alert)}
+.drv.ok{background:var(--ok-l);border-color:var(--ok);color:var(--ok)}
+.tipo-pill{font-size:8px;font-weight:700;padding:1px 5px;border-radius:2px;margin-left:4px}
+.tipo-pill.nueva{background:var(--purple-l);color:var(--purple)}
+.tipo-pill.lfl{background:var(--blue-l);color:var(--blue)}
+</style>
+<style>
+.two-pan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pan-card{background:var(--white);border:1.5px solid var(--bd);border-radius:8px;padding:14px 16px;text-align:center;box-shadow:var(--shadow)}
+.pan-lbl{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray);margin-bottom:6px}
+.pan-val{font-size:36px;font-weight:900;letter-spacing:-.5px;line-height:1}
+.pan-desc{font-size:10px;color:var(--gray);margin-top:4px}
+.cc{background:var(--white);border:1.5px solid var(--bd);border-radius:8px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.cc-t{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray);margin-bottom:12px}
+.cw{width:100%;position:relative;height:280px}.cw canvas{display:block;width:100%!important;height:100%!important;max-height:none}.cw.t{height:380px}.cw.t canvas{display:block;width:100%!important;height:100%!important;max-height:none}.cw.s{height:180px}.cw.s canvas{display:block;width:100%!important;height:100%!important;max-height:none}
+.pb{height:5px;background:var(--gray-l);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .6s}
+.pi{margin-bottom:9px}
+.ph{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+.narc{background:var(--white);border:1.5px solid var(--bd);border-left:4px solid var(--orange);border-radius:0 8px 8px 0;padding:16px;font-size:13px;line-height:1.7;box-shadow:var(--shadow)}
+.narc p{margin-bottom:8px}.narc p:last-child{margin-bottom:0}
+.tlfl{background:var(--ok-l);color:var(--ok);border:1px solid #A7F3D0;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px}
+.tnew{background:var(--orange-l);color:var(--orange);font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px}
+.nsep td{background:var(--gray-l)!important;font-size:11px;font-weight:700}
+.nota{background:#FDF3E3;border:1px solid var(--warn);border-radius:6px;padding:10px 14px;font-size:11px;color:var(--warn);margin-bottom:14px}
+.qmap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.qcard{background:var(--white);border:1.5px solid var(--bd);border-radius:8px;padding:14px;box-shadow:var(--shadow)}
+.qcard-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.qrow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--gray-l);font-size:12px}
+.qrow:last-child{border-bottom:none}
+.rc-mini{background:var(--gray-l);border-radius:5px;padding:7px;text-align:center;border-top:2px solid transparent}
+.rc-mini>div:first-child{font-size:9px;color:var(--gray)}
+.rc-mini>div:nth-child(2){font-size:13px;font-weight:800;margin:2px 0}
+.rc-mini>div:last-child{font-size:9px}
+.prop-drawer{position:fixed;top:0;right:-520px;width:500px;height:100vh;background:var(--white);border-left:2px solid var(--orange);box-shadow:-6px 0 32px rgba(0,0,0,0.18);z-index:999;transition:right .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.prop-drawer.open{right:0}
+.pd-overlay{position:fixed;inset:0;background:rgba(0,0,0,0);z-index:998;pointer-events:none;transition:background .28s}
+.pd-overlay.open{background:rgba(0,0,0,0.22);pointer-events:all}
+.pd-hdr{background:var(--orange);padding:14px 16px;flex-shrink:0}
+.pd-hdr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pd-name{font-size:18px;font-weight:900;color:#fff;letter-spacing:-.3px;flex:1;line-height:1.2}
+.pd-close{background:rgba(255,255,255,.2);border:none;color:#fff;font-size:14px;cursor:pointer;padding:5px 11px;border-radius:4px;font-weight:700;transition:background .13s;flex-shrink:0}
+.pd-close:hover{background:rgba(255,255,255,.35)}
+.pd-tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.pd-body{flex:1;overflow-y:auto;padding:14px 16px}
+.pd-body::-webkit-scrollbar{width:4px}
+.pd-body::-webkit-scrollbar-thumb{background:var(--gray-m);border-radius:2px}
+.pd-section-t{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--bd)}
+.pd-kpi{background:var(--gray-l);border-radius:6px;padding:10px;border-top:2px solid var(--bd)}
+.pd-kpi-l{font-size:9px;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.pd-kpi-v{font-size:18px;font-weight:900;color:var(--black);line-height:1}
+.pd-kpi-s{font-size:10px;color:var(--gray);margin-top:3px}
+.pd-alert{padding:6px 10px;border-radius:5px;font-size:11px;font-weight:600;margin-bottom:6px}
+.pd-alert.g{background:var(--ok-l);color:var(--ok);border-left:3px solid var(--ok)}
+.pd-alert.a{background:var(--warn-l);color:var(--warn);border-left:3px solid var(--warn)}
+.pd-alert.r{background:var(--alert-l);color:var(--alert);border-left:3px solid var(--alert)}
+.pd-footer{padding:10px 16px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;font-size:10px;color:var(--gray);flex-shrink:0;background:var(--gray-l)}
+#sb-kpi{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;margin-bottom:2px}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>.viajero-popup .leaflet-popup-content-wrapper{border:2px solid #F04B24!important;border-radius:8px!important}.viajero-popup .leaflet-popup-content{margin:12px!important;font-family:DM Sans,sans-serif}.viajero-popup .leaflet-popup-tip{background:#F04B24!important}.viajero-tt{background:#111!important;color:#fff!important;border:none!important;border-radius:5px!important;padding:5px 10px!important;font-weight:600!important;white-space:nowrap}</style>
+</head>
+<body>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-brand"><h1>Viajero <span>Hostels</span></h1><p>Dashboard de Performance · Abril 2026 · Días 1-12 de 30</p></div>
+  <div class="tb-right">
+    <span class="bdg" style="background:#FDF3E3;color:var(--warn);border:1.5px solid #E8A000">&#9889; Pace 98.4%</span>
+    <span class="bdg" style="background:var(--ok-l);color:var(--ok);border:1.5px solid var(--ok)">LFL +27.1% vs 2025</span>
+    <span class="bdg bdg-or">ABR 2026 · MTD 12/30</span>
+    <span class="bdg bdg-out">29 Props · 4 Regiones</span>
+  </div>
+</div>
+<div id="pd-overlay" class="pd-overlay" onclick="closePropDrawer()"></div>
+<div id="prop-drawer" class="prop-drawer">
+  <div class="pd-hdr">
+    <div class="pd-hdr-top"><div id="pd-name" class="pd-name">&#8212;</div><button class="pd-close" onclick="closePropDrawer()">&#10005;</button></div>
+    <div id="pd-tags" class="pd-tags"></div>
+  </div>
+  <div id="pd-body" class="pd-body"></div>
+  <div class="pd-footer"><span>Viajero Hostels · MTD Abril 2026 · Datos reales 1-12</span><span onclick="closePropDrawer()" style="cursor:pointer;color:var(--orange);font-weight:700">Cerrar &#8594;</span></div>
+</div>
+<div class="layout">
+<div class="sidebar">
+  <div class="sb-filters">
+    <div class="fl">Regi&#243;n <span>&#8212; filtra toda la vista</span></div>
+    <div class="fg">
+      <div class="fb all active" onclick="setReg('all',this)"><span class="dot" style="background:#111"></span>Todas <span class="fc">29</span></div>
+      <div class="fb co" onclick="setReg('co',this)"><span class="dot" style="background:var(--co)"></span>&#127464;&#127476; Colombia <span class="fc">10</span></div>
+      <div class="fb mx" onclick="setReg('mx',this)"><span class="dot" style="background:var(--mx)"></span>&#127474;&#127485; M&#233;xico &amp; CA <span class="fc">8</span></div>
+      <div class="fb pe" onclick="setReg('pe',this)"><span class="dot" style="background:var(--pe)"></span>&#129422; Per&#250; / EC / Sur <span class="fc">10</span></div>
+      <div class="fb mi" onclick="setReg('mi',this)"><span class="dot" style="background:var(--mi)"></span>&#127482;&#127480; Miami <span class="fc">1</span></div>
+    </div>
+    <div id="sb-kpi"></div>
+  </div>
+  <div class="sw"><input class="si" type="text" placeholder="Buscar propiedad&#8230;" oninput="filterSb(this.value)"></div>
+  <div class="pl" id="prop-list"></div>
+</div>
+<div class="main">
+<div class="main-tabs">
+  <div class="mt active" onclick="goTab('pulse',this)" style="color:var(--orange);font-weight:800" style="color:var(--orange);font-weight:800">&#9889; PULSE</div>
+  <div class="mt" onclick="goTab('overview',this)">Vista General</div>
+  <div class="mt" onclick="goTab('rev',this)">&#128176; Revenue</div>
+  <div class="mt" onclick="goTab('exp',this)">&#11088; Experiencia OTA</div>
+  <div class="mt" onclick="goTab('revinate',this)">&#128203; Revinate</div>
+  <div class="mt" onclick="goTab('mapa',this)">&#128506; Mapa de Red</div>
+  <div class="mt" onclick="goTab('loyalty',this)" style="color:var(--purple);font-weight:700">&#128142; Loyalty</div>
+  <div class="mt" onclick="goTab('upgrades',this)">&#11014; Upgrades</div>
+  <div class="mt" onclick="goTab('props',this)">&#127976; Propiedades</div>
+
+</div>
+<div class="content">
+<!-- PULSE -->
+
+<div id="tp-pulse" class="tab-panel active">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div><div style="font-size:18px;font-weight:900;letter-spacing:-.3px" id="pulse-title">&#9889; PULSE &#8212; Red Completa</div>
+    <div style="font-size:11px;color:var(--gray);margin-top:2px">MTD Abril 2026 · D&#237;as 1-12 de 30 · USD · Todas las m&#233;tricas vs LY 2025</div></div>
+  </div>
+  <div class="two-pan">
+    <div class="pan-card" style="border-top:3px solid var(--warn)"><div class="pan-lbl">Panorama 1 · % del Mes Completo</div><div class="pan-val" id="p-pmes">&#8212;</div><div class="pan-desc">Rev MTD &#247; Ppto Mes · Esperado ~40% al d&#237;a 12</div></div>
+    <div class="pan-card" style="border-top:3px solid var(--ok)"><div class="pan-lbl">Panorama 2 · % del Pace (proporcional al período)</div><div class="pan-val" id="p-pace">&#8212;</div><div class="pan-desc">Rev MTD &#247; (Ppto &#215; 12/30) · Meta: &gt;100%</div></div>
+  </div>
+  <div class="kpis kpis-6" id="p-kpis" style="margin-bottom:14px"></div>
+  <div class="g2">
+    <div id="p-narr"><div class="narc">Cargando&#8230;</div></div>
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">Pace % por Regi&#243;n vs Meta · 2026 vs LY</div><div class="cw s"><canvas id="c-pace-mini"></canvas></div></div>
+  </div>
+  <div id="p-regs" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0"></div>
+  <!-- Revenue + Scatter -->
+  <div class="g2" style="margin-bottom:14px">
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">&#128176; Revenue MTD 2026 vs LY 2025 vs Ppto proporcional a los días</div><div class="cw"><canvas id="c-pulse-rev"></canvas></div></div>
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">&#128205; OCC% vs ADR &#183; Scatter (click = detalle)</div><div class="cw"><canvas id="c-pulse-scat"></canvas></div></div>
+  </div>
+  <!-- A&B + Upgrades -->
+  <div class="g2" style="margin-bottom:14px">
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">&#127859; A&amp;B (Alimentos &amp; Bebidas) · Real 2026 vs LY vs Ppto MTD</div><div class="cw"><canvas id="c-ayb-reg"></canvas></div></div>
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">&#11014;&#65039; Upgrades MTD &#183; Top Props &#183; USD</div><div class="cw"><canvas id="c-upgrades"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card al"><div class="ct">&#128308; Brand Risk · Reviews Negativos MTD</div><div id="p-risk"></div></div>
+    <div class="card" style="border-top:3px solid var(--purple)"><div class="ct">&#128142; Loyalty · Afiliados vs Goal</div><div id="p-loy"></div></div>
+  </div>
+</div>
+<!-- OVERVIEW -->
+<div id="tp-overview" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">Vista General · MTD Abril 2026</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:14px">Comparativa vs A&#241;o Anterior 2025 · 4 regiones · USD · Click en propiedad para detalle</div>
+  <div class="kpis kpis-4" style="margin-bottom:14px">
+    <div class="kt or"><div class="kl">Revenue MTD Red</div><div class="kv o">$1.48M</div><div class="ks g">&#8593; +47.3% vs LY 2025</div></div>
+    <div class="kt ok"><div class="kl">LFL 25 Props</div><div class="kv g">$1.28M</div><div class="ks g">&#8593; +27.1% crecimiento org&#225;nico</div></div>
+    <div class="kt wn"><div class="kl">Pace MTD</div><div class="kv a">98.4%</div><div class="ks">Ppto MTD $1.50M · Casi en l&#237;nea</div></div>
+    <div class="kt al"><div class="kl">N1 Cr&#237;ticos</div><div class="kv r">13</div><div class="ks r">6 Colombia · 4 Tayrona · Acción requerida</div></div>
+    <div class="kt" style="border-top-color:var(--mx)"><div class="kl">A&amp;B Ingresos MTD</div><div class="kv" style="color:var(--mx)">$412K</div><div class="ks a">86.8% del ritmo MTD · TNC red $11.73/noche</div></div>
+  </div>
+  <div class="g4" style="margin-bottom:14px" id="ov-regs"></div>
+  <!-- OCC/ADR scatter - full width -->
+  <div class="cc" style="margin-bottom:14px">
+    <div class="cc-t">OCC vs ADR · Posición estratégica · Click en burbuja para detalle ejecutivo</div>
+    <div class="cw" style="height:340px"><canvas id="c-ov-scat"></canvas></div>
+  </div>
+
+  <!-- A&B + TNC comparison boxes — computed dynamically -->
+  <div id="ov-ayb-boxes" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px"></div>
+
+  <!-- OCC / ADR / TNC table - full width -->
+  <div class="card" style="overflow-x:auto"><div><div class="ct">OCC · ADR · TNC · 2026 vs 2025</div>
+      <div class="tbl-wrap"><table class="dt"><thead><tr><th>Regi&#243;n</th><th>OCC 26</th><th>OCC 25</th><th>&#916; OCC</th><th>ADR 26</th><th>ADR 25</th><th>&#916; ADR</th><th>TNC 26</th><th>TNC 25</th><th>&#916; TNC</th><th>A&amp;B 2026</th><th>A&amp;B 2025</th><th>&#916; YoY</th></tr></thead><tbody id="ov-tbody"></tbody></table></div>
+  </div>
+</div>
+</div>
+<!-- REVENUE -->
+<div id="tp-rev" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">&#128176; Ingresos · Abril 2026 · D&#237;as 1-12 de 30</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:14px">Rev MTD vs LY 2025 vs Ppto Mes · vs Pace · OCC/ADR vs 2025 · Click en fila = Detalle propiedad</div>
+  <div class="kpis kpis-4" style="margin-bottom:14px">
+    <div class="kt or"><div class="kl">Total MTD</div><div class="kv o">$1.48M</div><div class="ks">vs Ppto Mes $3.47M</div></div>
+    <div class="kt ok"><div class="kl">LFL +27.1%</div><div class="kv g">$1.28M</div><div class="ks g">vs LY $1.00M</div></div>
+    <div class="kt or"><div class="kl">Nuevas 4 Props</div><div class="kv o">$203K</div><div class="ks">Sin base LY comparable</div></div>
+    <div class="kt ok"><div class="kl">ADR Red</div><div class="kv g">$39.50</div><div class="ks g">+26.5% vs LY $31.23</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">Rev MTD 2026 vs LY 2025 vs Ppto MTD · Por Regi&#243;n</div><div class="cw"><canvas id="c-rev-bars"></canvas></div></div>
+    <div class="card"><div class="ct">Interpretaci&#243;n Ejecutiva</div>
+      <div style="font-size:12px;line-height:1.8;color:var(--gray)">
+        <p style="margin-bottom:8px"><strong style="color:var(--ok)">&#10003; Miami</strong> pace 207% &#8212; la &#250;nica propiedad que supera el doble del ritmo.</p>
+        <p style="margin-bottom:8px"><strong style="color:var(--ok)">&#10003; M&#233;xico &amp; CA</strong> pace 125% &#8212; impulsado por nuevas aperturas. ADR +47.6% vs LY.</p>
+        <p style="margin-bottom:8px"><strong style="color:var(--ok)">&#10003; Per&#250;/Sur</strong> pace 113% &#8212; la regi&#243;n m&#225;s consistente. TNC $17.22/noche.</p>
+        <p><strong style="color:var(--warn)">&#9651; Colombia</strong> pace 81% &#8212; rezagada. Bogot&#225; y Santa Marta requieren revisi&#243;n.</p>
+      </div>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="dt">
+    <thead><tr>
+      <th onclick="srtRevTable(0)" class="sth">Propiedad &#8597;</th><th>Reg</th><th>Tipo</th>
+      <th onclick="srtRevTable(3)" class="sth">Rev MTD &#8597;</th>
+      <th onclick="srtRevTable(4)" class="sth">LY 2025 &#8597;</th>
+      <th onclick="srtRevTable(5)" class="sth">Ppto Mes</th>
+      <th onclick="srtRevTable(6)" class="sth">Pace% &#8597;</th>
+      <th onclick="srtRev(7)">Var YoY</th>
+      <th onclick="srtRev(8)">OCC 26</th><th onclick="srtRev(9)">OCC 25</th><th>&#916; OCC</th>
+      <th onclick="srtRev(11)">ADR 26</th><th>ADR 25</th><th>&#916; ADR</th><th>TNC</th><th>Pace%</th>
+    </tr></thead>
+    <tbody id="rev-tbody"></tbody>
+  </table></div>
+</div>
+<!-- UPGRADES -->
+<div id="tp-upgrades" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">&#11014; Programa de Upgrades · Abril 2026 · D&#237;as 1-12</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:14px">
+    Ingresos por venta de mejoras de habitaci&#243;n (privada o cama superior) · Solo propiedades con ventas activas
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis kpis-4" style="margin-bottom:14px">
+    <div class="kt" style="border-top-color:var(--ok)">
+      <div class="kl">Total Upgrades MTD</div>
+      <div class="kv" style="color:var(--ok)">$1,542</div>
+      <div class="ks">108 upgrades realizados</div>
+    </div>
+    <div class="kt" style="border-top-color:var(--blue)">
+      <div class="kl">Privadas (mejora hab.)</div>
+      <div class="kv" style="color:var(--blue)">$1,500</div>
+      <div class="ks">49 unidades · 74.6% del total</div>
+    </div>
+    <div class="kt" style="border-top-color:var(--purple)">
+      <div class="kl">Upgrades Dormitorio</div>
+      <div class="kv" style="color:var(--purple)">$369</div>
+      <div class="ks">58 camas vendidas · 23.9%</div>
+    </div>
+    <div class="kt al">
+      <div class="kl">Props sin Upgrades</div>
+      <div class="kv r">11</div>
+      <div class="ks r">Oportunidad de activaci&#243;n</div>
+    </div>
+  </div>
+
+  <!-- Regional summary -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+    <div style="background:#fff;border:1.5px solid var(--bd);border-left:4px solid #2563EB;border-radius:8px;padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:#888;letter-spacing:.5px">&#127464;&#127476; COLOMBIA</div>
+      <div style="font-size:20px;font-weight:900;color:#2563EB">$409</div>
+      <div style="font-size:10px;color:#888;margin-top:3px">6 propiedades activas</div>
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--bd);border-left:4px solid #7C3AED;border-radius:8px;padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:#888;letter-spacing:.5px">&#127482;&#127480; MIAMI</div>
+      <div style="font-size:20px;font-weight:900;color:#7C3AED">$0</div>
+      <div style="font-size:10px;color:#888;margin-top:3px">Sin ventas en el per&#237;odo</div>
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--bd);border-left:4px solid #059669;border-radius:8px;padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:#888;letter-spacing:.5px">&#127474;&#127485; MÉX & CA</div>
+      <div style="font-size:20px;font-weight:900;color:#059669">$817</div>
+      <div style="font-size:10px;color:#888;margin-top:3px">4 props activas · 53% &#11088;</div>
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--bd);border-left:4px solid #D97706;border-radius:8px;padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:#888;letter-spacing:.5px">&#129466; PERÚ/SUR</div>
+      <div style="font-size:20px;font-weight:900;color:#D97706">$316</div>
+      <div style="font-size:10px;color:#888;margin-top:3px">4 props activas · 20.5%</div>
+    </div>
+  </div>
+
+  <!-- Chart + Table -->
+  <div class="g2" style="margin-bottom:14px">
+    <div class="cc" style="margin-bottom:0">
+      <div class="cc-t">&#11014; Upgrades por Propiedad · USD · Top 15</div>
+      <div class="cw" style="height:380px"><canvas id="c-ups-bars"></canvas></div>
+    </div>
+    <div class="cc" style="margin-bottom:0">
+      <div class="cc-t">Distribución · Privadas vs Dormitorios</div>
+      <div class="cw" style="height:380px"><canvas id="c-ups-type"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Detail table -->
+  <div class="card" style="overflow-x:auto">
+    <div class="ct">Detalle por Propiedad · Click para ficha ejecutiva</div>
+    <table class="rt" style="width:100%;font-size:11px">
+      <thead><tr>
+        <th>Propiedad</th><th>Región</th>
+        <th style="text-align:right">Privadas $</th>
+        <th style="text-align:right">Dormitorio $</th>
+        <th style="text-align:right">Total USD</th>
+        <th style="text-align:right">% del Total</th>
+      </tr></thead>
+      <tbody id="ups-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- EXPERIENCIA -->
+<div id="tp-exp" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">&#11088; Rese&#241;as OTA · Por Canal y Propiedad</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:14px">1,506 reseñas totales · 102 negativas (6.8%) · 127 neutras (8.4%) · 1,277 positivas (84.8%) · Click en propiedad para ver detalle por canal</div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="card bl"><div class="ct">&#128309; Booking.com · 821 reviews</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;text-align:center">
+        <div><div class="r" style="font-size:20px;font-weight:900">7.4%</div><div class="nd" style="font-size:9px">% Neg</div></div>
+        <div><div class="a" style="font-size:20px;font-weight:900">11.0%</div><div class="nd" style="font-size:9px">% Neutro</div></div>
+        <div><div class="g" style="font-size:20px;font-weight:900">4.29&#9733;</div><div class="nd" style="font-size:9px">Rating</div></div>
+      </div>
+      <div class="pi"><div class="ph"><span class="g">Positivos 81.6%</span><span class="g">670</span></div><div class="pb"><div class="pf" style="width:81.6%;background:var(--ok)"></div></div></div>
+      <div class="pi"><div class="ph"><span class="a">Neutros 11.0%</span><span class="a">90</span></div><div class="pb"><div class="pf" style="width:11%;background:var(--warn)"></div></div></div>
+      <div class="pi"><div class="ph"><span class="r">Negativos 7.4%</span><span class="r">61</span></div><div class="pb"><div class="pf" style="width:7.4%;background:var(--alert)"></div></div></div>
+    </div>
+    <div class="card or"><div class="ct">&#127345; HostelWorld · 258 reviews</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;text-align:center">
+        <div><div class="g" style="font-size:20px;font-weight:900">2.3%</div><div class="nd" style="font-size:9px">% Neg</div></div>
+        <div><div class="g" style="font-size:20px;font-weight:900">5.8%</div><div class="nd" style="font-size:9px">% Neutro</div></div>
+        <div><div class="g" style="font-size:20px;font-weight:900">4.71&#9733;</div><div class="nd" style="font-size:9px">Rating</div></div>
+      </div>
+      <div class="pi"><div class="ph"><span class="g">Positivos 91.9%</span><span class="g">237</span></div><div class="pb"><div class="pf" style="width:91.9%;background:var(--ok)"></div></div></div>
+      <div class="pi"><div class="ph"><span class="a">Neutros 5.8%</span><span class="a">15</span></div><div class="pb"><div class="pf" style="width:5.8%;background:var(--warn)"></div></div></div>
+      <div class="pi"><div class="ph"><span class="g">Neg 2.3%</span><span class="g">6</span></div><div class="pb"><div class="pf" style="width:2.3%;background:var(--ok)"></div></div></div>
+    </div>
+    <div class="card" style="border-top:3px solid #B91C1C"><div class="ct" style="color:#B91C1C">&#128308; Google · 354 reviews</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;text-align:center">
+        <div><div class="r" style="font-size:20px;font-weight:900">7.3%</div><div class="nd" style="font-size:9px">% Neg</div></div>
+        <div><div class="g" style="font-size:20px;font-weight:900">3.4%</div><div class="nd" style="font-size:9px">% Neutro</div></div>
+        <div><div class="g" style="font-size:20px;font-weight:900">4.59&#9733;</div><div class="nd" style="font-size:9px">Rating</div></div>
+      </div>
+      <div class="pi"><div class="ph"><span class="g">Positivos 89.3%</span><span class="g">316</span></div><div class="pb"><div class="pf" style="width:89.3%;background:var(--ok)"></div></div></div>
+      <div class="pi"><div class="ph"><span class="a">Neutros 3.4%</span><span class="a">12</span></div><div class="pb"><div class="pf" style="width:3.4%;background:var(--warn)"></div></div></div>
+      <div class="pi"><div class="ph"><span class="r">Negativos 7.3%</span><span class="r">26</span></div><div class="pb"><div class="pf" style="width:7.3%;background:var(--alert)"></div></div></div>
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card al"><div class="ct">&#128308; N1 &#8212; Seguridad/Fraude/Acoso · Acción requerida · 13 casos MTD</div><div id="exp-n1"></div></div>
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">% Negativos por Propiedad (click para detalle)</div><div class="cw t"><canvas id="c-exp-neg"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ct">Trazabilidad Regional · Neg + Neutro + BK/HW + Insight</div>
+    <div class="tbl-wrap"><table class="dt"><thead><tr>
+      <th>Regi&#243;n / Propiedad</th><th>Total</th><th>Neg</th><th>%Neg</th>
+      <th>Neutro</th><th>N1</th><th>N2</th>
+      <th>BK &#9733;</th><th>BK %neg</th><th>HW &#9733;</th><th>HW %neg</th>
+      <th>&#128269; Insight</th>
+    </tr></thead><tbody id="exp-tbody"></tbody></table></div>
+  </div>
+</div>
+<!-- REVINATE -->
+<div id="tp-revinate" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">&#128203; Satisfacci&#243;n de Hu&#233;spedes · Revinate · Abril 2026</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:4px">23 propiedades · Objetivo: 87/100 · Ratio de conversi&#243;n = encuestas respondidas ÷ check-ins totales</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:14px">Conversi&#243;n red: <strong>3.5%</strong> — objetivo &gt;5%. Click en propiedad para ver pilares en detalle.</div>
+  <div class="kpis kpis-4" style="margin-bottom:14px">
+    <div class="kt wn"><div class="kl">Overall Exp.</div><div class="kv a">84.7</div><div class="ks r">KPI 87 · -2.3pp</div></div>
+    <div class="kt ok"><div class="kl">Front Desk</div><div class="kv g">90.5</div><div class="ks g">&#10003; KPI 90</div></div>
+    <div class="kt ok"><div class="kl">F&amp;B</div><div class="kv g">88.5</div><div class="ks g">&#10003; KPI 88</div></div>
+    <div class="kt wn"><div class="kl">Ratio Conv.</div><div class="kv a">3.5%</div><div class="ks">Meta &gt;5%</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">Pilares por Regi&#243;n · Radar vs KPI Meta</div><div class="cw"><canvas id="c-rev-radar"></canvas></div></div>
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">Overall Experience por Propiedad vs KPI 87 (click)</div><div class="cw t"><canvas id="c-rev-ov"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ct">Pilares por Propiedad · Click para detalle ejecutivo</div>
+    <div class="tbl-wrap"><table class="dt"><thead><tr>
+      <th>Propiedad</th><th>Reg</th><th>Overall</th><th>F.Desk</th><th>Social</th><th>Limp.</th><th>F&amp;B</th><th>Resp</th><th>Conv%</th><th>Status</th>
+    </tr></thead><tbody id="rev-tbl"></tbody></table></div>
+  </div>
+</div>
+<!-- MAPA -->
+<!-- GEO MAP -->
+<div id="tp-geomap" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">🗺 Mapa Geográfico · 29 Propiedades</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:10px">Click en marcador para detalle · Tamaño = Revenue · Color = cuadrante</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+    <span style="background:#E8F5F0;color:#1A9E6E;border:1px solid #1A9E6E;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700">⭐ Top Performer</span>
+    <span style="background:#FDF3E3;color:#D07A10;border:1px solid #D07A10;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700">👁 Watch Exp.</span>
+    <span style="background:#FDE8E3;color:#F04B24;border:1px solid #F04B24;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700">📈 Op. Revenue</span>
+    <span style="background:#FDECEA;color:#C0392B;border:1px solid #C0392B;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700">🔴 Brand Risk</span>
+    <span style="background:var(--alert-l);color:var(--alert);border:1px solid var(--alert);padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700">🚨 Anillo = N1</span>
+  </div>
+  <div id="leaflet-map" style="width:100%;height:560px;border-radius:8px;border:1.5px solid var(--bd);box-shadow:var(--shadow)"></div>
+</div>
+<div id="tp-mapa" class="tab-panel">
+  <style>
+    .qsum-card{border-radius:8px;padding:12px 16px;text-align:center;border:1.5px solid var(--bd)}
+    .qsum-card.tp{background:#E8F5F0;border-color:#A8D8C0}
+    .qsum-card.ow{background:#FEF3E2;border-color:#E8C880}
+    .qsum-card.of{background:#FDE8E0;border-color:#F0A880}
+    .qsum-card.br{background:#FDECEA;border-color:#E8A0A0}
+    .qsum-n{font-size:28px;font-weight:900;color:var(--gray-d)}
+    .qsum-l{font-size:11px;font-weight:700;margin-top:2px}
+    .qsum-s{font-size:9px;color:#888;margin-top:2px}
+  
+</style>
+
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">&#9748; Priorización de Red · Cuadrantes Estratégicos</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:12px">
+    Eje X = Ritmo de ventas (Pace) · Eje Y = Satisfacción Revinate · Click en cualquier punto para ver la ficha completa
+  </div>
+
+  <!-- Summary counts -->
+  <div id="mapa-summary" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px"></div>
+
+  <!-- Scatter chart -->
+  <div class="cc" style="margin-bottom:14px">
+    <div class="cc-t">Posición estratégica · Pace vs Satisfacción · Click en punto = detalle ejecutivo</div>
+    <div class="cw t"><canvas id="c-mapa-scatter"></canvas></div>
+  </div>
+
+  <!-- Quadrant detail lists -->
+  <div style="font-size:10px;color:var(--gray);margin-bottom:8px;padding:5px 10px;background:var(--gray-l);border-radius:5px">* Sin datos Revinate: satisfacción calculada como proxy OTA = promedio(BK★ × 10, HW★ × 10) para homogenizar las 29 propiedades</div>
+  <div id="mapa-qdetail" style="margin-bottom:14px"></div>
+  <!-- Scatter reference chart -->
+  <details style="margin-top:4px">
+    <summary style="font-size:11px;font-weight:700;color:var(--gray);cursor:pointer;padding:8px 0;user-select:none">
+      📍 Ver scatter Pace vs Satisfacción (referencia visual)
+    </summary>
+    <div class="cc" style="margin-top:8px;margin-bottom:0">
+      <div class="cw t" style="height:680px"><canvas id="c-mapa-scatter"></canvas></div>
+    </div>
+  </details>
+</div>
+
+<div id="tp-loyalty" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">&#128142; Loyalty · Programa de Afiliaciones · Abril 2026</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:4px">719 huéspedes afiliados de 9,621 check-ins · <strong>Meta: 30% de check-ins</strong> deben afiliarse al programa de fidelización</div>
+  <div style="font-size:11px;color:var(--warn);margin-bottom:14px">&#9888; Tasa de captura real: <strong>7.5%</strong> de huéspedes se afilian (meta: 30%) · Cumplimiento del goal mensual: <strong>24.9%</strong> — cada punto porcentual de captura = ~96 afiliaciones adicionales</div>
+  <div class="kpis kpis-4" style="margin-bottom:14px">
+    <div class="kt" style="border-top-color:var(--purple)"><div class="kl">Afiliados MTD</div><div class="kv" style="color:var(--purple)">719</div><div class="ks"><span style="color:var(--alert)">Captura real: 7.5%</span> · <span style="color:var(--warn)">Goal: 24.9%</span></div></div>
+    <div class="kt ok"><div class="kl">L&#237;der · San Jos&#233;</div><div class="kv g">104</div><div class="ks g">76.3% del goal · Apertura nueva</div></div>
+    <div class="kt ok"><div class="kl">2&#176; · Colonia</div><div class="kv g">42</div><div class="ks g">80.5% del goal</div></div>
+    <div class="kt al"><div class="kl">Sin afiliados</div><div class="kv r">0</div><div class="ks r">Montevideo · 251 check-ins perdidos</div></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><div class="cc-t">% del Goal · Todas las Propiedades (click para detalle)</div><div class="cw t" style="height:600px"><canvas id="c-loy-bars"></canvas></div></div>
+    <div class="card"><div class="ct">Ranking Loyalty · Top 5 y Bottom 5</div><div id="loy-rank"></div></div>
+  </div>
+</div>
+<!-- PROPIEDADES -->
+<div id="tp-props" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">&#127976; Propiedades · Vista Individual MTD</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:14px">29 propiedades · KPIs vs LY 2025 · Cuadrante estrat&#233;gico · Click para detalle ejecutivo completo</div>
+  <div id="props-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"></div>
+</div>
+<!-- ANALISIS -->
+<div id="tp-charts" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">&#128202; An&#225;lisis Comparativo · Directorio Ejecutivo</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:14px">Gr&#225;ficos de referencia MTD 1-12 vs LY 2025 · Click en barra para detalle</div>
+  <div class="g2">
+    <div class="cc"><div class="cc-t">Revenue MTD + LY + Ppto Proporcional · Por Regi&#243;n</div><div class="cw"><canvas id="c-rev-reg"></canvas></div></div>
+    <div class="cc"><div class="cc-t">OCC Real vs LY vs Ppto · Por Regi&#243;n</div><div class="cw"><canvas id="c-occ-reg"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><div class="cc-t">ADR 2026 vs 2025 · Por Regi&#243;n · USD</div><div class="cw"><canvas id="c-adr-reg"></canvas></div></div>
+    <div class="cc"><div class="cc-t">% Pace · Top 10 y Bottom 5 (click para detalle)</div><div class="cw t"><canvas id="c-pace-all"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><div class="cc-t">Variaci&#243;n YoY % · Props LFL (click para detalle)</div><div class="cw t"><canvas id="c-yoy-all"></canvas></div></div>
+    <div class="cc"><div class="cc-t">Loyalty % del Goal · Todas las Props (click)</div><div class="cw t"><canvas id="c-loy-all"></canvas></div></div>
+  </div>
+</div>
+<!-- ALERTAS N1 -->
+<div id="tp-alertas" class="tab-panel">
+  <div style="font-size:15px;font-weight:800;margin-bottom:4px">🚨 Alertas N1 · Reviews Críticos · Acción requerida</div>
+  <div style="font-size:11px;color:var(--gray);margin-bottom:14px">13 casos activos · 79% sin respuesta · BK = canal con más negativos (61/102)</div>
+  <div class="kpis kpis-4" style="margin-bottom:14px">
+    <div class="kt al"><div class="kl">N1 Críticos</div><div class="kv r">13</div><div class="ks r">🚨 Acción requerida</div></div>
+    <div class="kt wn"><div class="kl">% Respondidos</div><div class="kv a">20.6%</div><div class="ks r">Meta: &gt;80%</div></div>
+    <div class="kt al"><div class="kl">BK Canal #1</div><div class="kv r">61/102</div><div class="ks">60% de negativos</div></div>
+    <div class="kt wn"><div class="kl">N2 Urgentes</div><div class="kv a">4</div><div class="ks">Seguimiento 24h</div></div>
+  </div>
+  <div id="alertas-list" style="margin-bottom:14px"></div>
+  <div class="g2">
+    <div class="cc" style="margin-bottom:0"><div class="cc-t">N1 por Región</div><div class="cw s"><canvas id="c-n1-reg"></canvas></div></div>
+    <div class="card al"><div class="ct">Acciones Ejecutivas Urgentes</div>
+      <div class="sig ng" style="margin-bottom:6px"><div class="sig-icon">🚨</div><div class="sig-text"><strong>Tayrona — 4 N1 Robo/Fraude:</strong> Escalación GM + cámaras + respuesta pública BK hoy.</div></div>
+      <div class="sig ng" style="margin-bottom:6px"><div class="sig-icon">🔊</div><div class="sig-text"><strong>Casco Viejo — 2 N1 Ruido:</strong> Política horarios silencio + aislamiento rooftop esta semana.</div></div>
+      <div class="sig ng" style="margin-bottom:6px"><div class="sig-icon">🧹</div><div class="sig-text"><strong>Miami — Limpieza crítica:</strong> Auditoría inmediata. Revinate Limpieza 62.5/100.</div></div>
+      <div class="sig wn" style="margin-bottom:6px"><div class="sig-icon">📉</div><div class="sig-text"><strong>Bogotá pace 52%:</strong> Revisión estrategia RM urgente.</div></div>
+      <div class="sig wn"><div class="sig-icon">💎</div><div class="sig-text"><strong>Loyalty red 24.9%:</strong> Montevideo 0 afiliados. Medellín 1.1%. Activar capacitación.</div></div>
+    </div>
+  </div>
+</div>
+</div></div></div>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// VIAJERO HOSTELS — DASHBOARD ESTRATÉGICO ABRIL 2026 MTD
+// Perspectiva CEO — Nivel Hilton
+// ═══════════════════════════════════════════════════════════════
+const D=12,DM=30;
+const $=id=>document.getElementById(id);
+const usd=(v,d=0)=>v==null?'—':'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pf=(v,s=false)=>v==null?'—':(s&&v>0?'+':'')+(v*100).toFixed(1)+'%';
+const cp=(v)=>v>=1?'var(--ok)':v>=.85?'var(--warn)':'var(--alert)';
+const cn=(v)=>v<=.05?'var(--ok)':v<=.10?'var(--warn)':'var(--alert)';
+const cov=(v)=>v>=87?'var(--ok)':v>=79?'var(--warn)':'var(--alert)';
+const RF={co:'🇨🇴',mi:'🇺🇸',mx:'🇲🇽',pe:'🦙'};
+const RC={co:'var(--co)',mi:'var(--mi)',mx:'var(--mx)',pe:'var(--pe)'};
+const RN={co:'Colombia',mi:'Miami',mx:'Méx & CA',pe:'Perú/Sur'};
+
+let CReg='all',CProp=null,CCharts=false,_sdir=1;
+
+// ── helpers ──────────────────────────────────────────────────────
+function pace(p){return p.rev/(p.pp*D/DM);}
+function qclass(p){
+  const pa=pace(p),expOk=(p.ov==null||p.ov>=79)&&p.pn<=.12&&p.n1===0;
+  if(pa>=1&&expOk) return'tp';
+  if(pa>=1&&!expOk) return'ow';
+  if(pa<1&&expOk) return'of';
+  return'br';
+}
+const GC='rgba(224,221,216,.7)';
+const TIP={backgroundColor:'#fff',borderColor:'#E0DDD8',borderWidth:1,titleColor:'#111',bodyColor:'#585856',padding:10,cornerRadius:6,titleFont:{size:11},bodyFont:{size:11}};
+let CI={};
+function dc(id){if(CI[id]){try{CI[id].destroy();}catch(e){}delete CI[id];}}
+function mk(id,cfg){const c=$(id);if(!c)return;dc(id);try{CI[id]=new Chart(c,cfg);}catch(e){console.warn('Chart error',id,e);}}
+
+// ═══════════════════════════════════════════════════════════════
+// DATOS MAESTROS
+// ═══════════════════════════════════════════════════════════════
+const PROPS=[
+  // rev=MTD, pp=PptoMes, ly=LY mismo período — FUENTE: Excel DATA_PULSE_1_AL_12_ABRIL
+  {pid:'tayrona',n:'Tayrona',r:'co',t:'LFL',rev:127876,pp:402143,ly:123686,occ:0.704,occ_p:0.931,adr:57.21,tnc:41.49,tnc_p:42.7,tnc_ly:32.64,o25:0.845,a25:42.69,t25:32.64,adr_p:57.07,bka:4.35,hwa:4.4,bkn:0.037,hwn:0.0,pn:0.1311,neu:7,n1:4,n2:0,n3:1,ov:71.2,fd:84.9,es:86.8,li:82.5,fnb:90.9,lrr:24,lrg:245,ins:'🚨 Robo/Fraude+🔊Ruido · 4 N1 urgentes'},
+  {pid:'medellin',n:'Medellín',r:'co',t:'LFL',rev:88678,pp:241682,ly:80783,occ:0.872,occ_p:0.937,adr:32.03,tnc:16.18,tnc_p:17.22,tnc_ly:14.05,o25:0.921,a25:27.69,t25:14.05,adr_p:36.05,bka:4.8,hwa:4.76,bkn:0.0,hwn:0.0,pn:0,neu:1,n1:0,n2:0,n3:0,ov:84.0,fd:85.0,es:93.3,li:89.2,fnb:84.7,lrr:16,lrg:368,ins:'✅ Sin reviews negativos'},
+  {pid:'getsemani',n:'Getsemaní',r:'co',t:'LFL',rev:56258,pp:132902,ly:34481,occ:0.733,occ_p:0.82,adr:53.21,tnc:13.2,tnc_p:16.13,tnc_ly:11.45,o25:0.633,a25:31.61,t25:11.45,adr_p:51.8,bka:4.26,hwa:4.97,bkn:0.0526,hwn:0.0,pn:0.0353,neu:5,n1:0,n2:1,n3:1,ov:72.2,fd:90.2,es:84.6,li:78.2,fnb:79.8,lrr:14,lrg:201,ins:'🔊 Ruido+🚨Fraude · 2/3 BK'},
+  {pid:'cartagena',n:'Cartagena C.',r:'co',t:'LFL',rev:50287,pp:151799,ly:47862,occ:0.629,occ_p:0.82,adr:29.1,tnc:7.86,tnc_p:10.01,tnc_ly:8.79,o25:0.675,a25:25.0,t25:8.79,adr_p:28.55,bka:3.76,hwa:4.49,bkn:0.2593,hwn:0.08,pn:0.1692,neu:6,n1:2,n2:0,n3:3,ov:66.7,fd:63.9,es:77.8,li:68.2,fnb:92.6,lrr:11,lrg:339,ins:'🧹Limpieza+🔧Infra · 7/11 BK · 2 N1'},
+  {pid:'sanandres',n:'San Andrés',r:'co',t:'LFL',rev:33696,pp:86049,ly:23686,occ:0.438,occ_p:0.643,adr:36.43,tnc:3.79,tnc_p:4.16,tnc_ly:3.82,o25:0.436,a25:25.6,t25:3.82,adr_p:30.64,bka:4.16,hwa:4.9,bkn:0.129,hwn:0.0,pn:0.1111,neu:3,n1:0,n2:1,n3:1,ov:92.2,fd:95.2,es:97.8,li:91.4,fnb:88.9,lrr:10,lrg:119,ins:'🧹Limpieza+🔊Ruido · 4/4 BK'},
+  {pid:'guatape',n:'Guatapé',r:'co',t:'LFL',rev:37686,pp:107712,ly:19024,occ:0.291,occ_p:0.446,adr:42.2,tnc:24.26,tnc_p:30.89,tnc_ly:26.0,o25:0.244,a25:19.94,t25:26.0,adr_p:32.68,bka:4.35,hwa:5.0,bkn:0.087,hwn:0.0,pn:0.05,neu:4,n1:0,n2:0,n3:1,ov:85.6,fd:93.0,es:80.0,li:96.7,fnb:81.1,lrr:10,lrg:146,ins:'🔊 Ruido · 2/2 BK'},
+  {pid:'bogota',n:'Bogotá',r:'co',t:'LFL',rev:23116,pp:110593,ly:34610,occ:0.401,occ_p:0.688,adr:29.24,tnc:7.63,tnc_p:13.45,tnc_ly:8.66,o25:0.609,a25:22.04,t25:8.66,adr_p:28.36,bka:4.23,hwa:4.81,bkn:0.0571,hwn:0.0,pn:0.0556,neu:7,n1:0,n2:0,n3:0,ov:79.1,fd:89.1,es:81.7,li:86.0,fnb:93.2,lrr:17,lrg:263,ins:'🚨 Robo/Fraude · 2/3 BK'},
+  {pid:'salento',n:'Salento',r:'co',t:'LFL',rev:30274,pp:86300,ly:24966,occ:0.756,occ_p:0.926,adr:32.98,tnc:8.98,tnc_p:10.25,tnc_ly:6.85,o25:0.831,a25:25.86,t25:6.85,adr_p:34.11,bka:4.81,hwa:4.91,bkn:0.0,hwn:0.0,pn:0,neu:3,n1:0,n2:0,n3:0,ov:96.5,fd:99.3,es:93.1,li:94.8,fnb:94.0,lrr:16,lrg:223,ins:'✅ Sin reviews negativos'},
+  {pid:'santamarta',n:'Santa Marta',r:'co',t:'LFL',rev:33821,pp:104516,ly:28840,occ:0.418,occ_p:0.579,adr:23.94,tnc:16.37,tnc_p:18.32,tnc_ly:12.42,o25:0.506,a25:17.53,t25:12.42,adr_p:23.22,bka:4.65,hwa:4.54,bkn:0.0385,hwn:0.0667,pn:0.06,neu:4,n1:0,n2:0,n3:2,ov:79.2,fd:92.6,es:94.4,li:92.9,fnb:93.0,lrr:8,lrg:239,ins:'👥 Personal · 1/3 Google'},
+  {pid:'cali',n:'Cali',r:'co',t:'LFL',rev:29571,pp:68034,ly:15270,occ:0.717,occ_p:0.83,adr:26.24,tnc:10.36,tnc_p:7.58,tnc_ly:6.05,o25:0.811,a25:13.64,t25:6.05,adr_p:25.35,bka:5.0,hwa:4.87,bkn:0.0,hwn:0.0,pn:0.1538,neu:0,n1:0,n2:0,n3:0,ov:100,fd:100,es:100,li:100,fnb:95.1,lrr:3,lrg:139,ins:'💰 Precio-Valor · 2/2 Google'},
+  {pid:'miami',n:'Miami',r:'mi',t:'LFL',rev:156394,pp:376206,ly:135367,occ:0.856,occ_p:0.874,adr:75.9,tnc:0.0,tnc_p:0,tnc_ly:0.0,o25:0.805,a25:67.23,t25:0,adr_p:0.0,bka:3.88,hwa:4.24,bkn:0.1607,hwn:0.0,pn:0.1546,neu:11,n1:1,n2:0,n3:4,ov:71.1,fd:83.1,es:73.2,li:62.5,fnb:79.3,lrr:25,lrg:454,ins:'🧹Limpieza+🔧Infra · 9/15 BK · 0% respuesta'},
+  {pid:'cascoviejo',n:'Casco Viejo',r:'mx',t:'NUEVA',rev:84572,pp:152431,ly:0,occ:0.818,occ_p:0.68,adr:49.94,tnc:1.21,tnc_p:1.72,tnc_ly:0,o25:0,a25:0,t25:0,adr_p:43.69,bka:3.8,hwa:4.43,bkn:0.1875,hwn:0.0435,pn:0.1652,neu:13,n1:2,n2:1,n3:4,ov:66.7,fd:87.4,es:74.1,li:67.7,fnb:null,lrr:30,lrg:503,ins:'🔊 Ruido/Fiestas · 12/19 BK · 2 N1'},
+  {pid:'lafortuna',n:'La Fortuna',r:'mx',t:'NUEVA',rev:67309,pp:102373,ly:0,occ:0.773,occ_p:0.553,adr:42.5,tnc:10.66,tnc_p:7.89,tnc_ly:0,o25:0,a25:0,t25:0,adr_p:34.62,bka:4.44,hwa:4.84,bkn:0.0444,hwn:0.0,pn:0.0333,neu:3,n1:0,n2:0,n3:0,ov:90.1,fd:95.3,es:92.2,li:88.9,fnb:93.2,lrr:18,lrg:271,ins:'🔊 Ruido · 2/2 BK'},
+  {pid:'sanjose',n:'San José',r:'mx',t:'NUEVA',rev:31231,pp:126908,ly:0,occ:0.62,occ_p:0.643,adr:27.67,tnc:4.02,tnc_p:14.84,tnc_ly:0,o25:0,a25:0,t25:0,adr_p:31.1,bka:4.6,hwa:4.83,bkn:0.0,hwn:0.0,pn:0,neu:3,n1:0,n2:0,n3:0,ov:95.8,fd:98.2,es:88.9,li:95.5,fnb:95.6,lrr:16,lrg:340,ins:'✅ Sin negativos · Líder Loyalty'},
+  {pid:'bacalar',n:'Bacalar',r:'mx',t:'NUEVA',rev:19906,pp:50179,ly:0,occ:0.527,occ_p:0.573,adr:39.69,tnc:6.06,tnc_p:5.86,tnc_ly:0,o25:0,a25:0,t25:0,adr_p:44.08,bka:4.14,hwa:4.95,bkn:0.0,hwn:0.0,pn:0,neu:4,n1:0,n2:0,n3:0,ov:91.1,fd:97.8,es:82.2,li:92.2,fnb:92.6,lrr:5,lrg:78,ins:'✅ Sin negativos · HW excelente'},
+  {pid:'cdmx',n:'CDMX',r:'mx',t:'LFL',rev:45298,pp:144689,ly:49518,occ:0.658,occ_p:0.766,adr:23.41,tnc:6.15,tnc_p:8.74,tnc_ly:6.32,o25:0.797,a25:21.87,t25:6.32,adr_p:27.7,bka:4.31,hwa:4.17,bkn:0.0455,hwn:0.2,pn:0.0909,neu:9,n1:1,n2:0,n3:1,ov:77.8,fd:81.8,es:65.4,li:69.2,fnb:86.3,lrr:10,lrg:262,ins:'🧹Limpieza+🔊Ruido · HW 20% neg · 1 N1'},
+  {pid:'oaxaca',n:'Oaxaca',r:'mx',t:'LFL',rev:31256,pp:61006,ly:15624,occ:0.662,occ_p:0.575,adr:22.17,tnc:8.44,tnc_p:8.28,tnc_ly:7.65,o25:0.45,a25:14.72,t25:7.65,adr_p:21.22,bka:4.28,hwa:4.85,bkn:0.0556,hwn:0.0,pn:0.0541,neu:3,n1:1,n2:0,n3:0,ov:87.7,fd:91.0,es:85.0,li:85.7,fnb:89.6,lrr:18,lrg:961,ins:'🔊 Ruido · 1/2 Google · 1 N1'},
+  {pid:'puertoesc',n:'Pto.Escondido',r:'mx',t:'LFL',rev:38201,pp:81161,ly:19155,occ:0.691,occ_p:0.776,adr:54.0,tnc:7.1,tnc_p:6.07,tnc_ly:5.19,o25:0.616,a25:29.63,t25:5.19,adr_p:43.14,bka:4.54,hwa:4.83,bkn:0.0,hwn:0.0,pn:0,neu:2,n1:0,n2:0,n3:0,ov:null,fd:null,es:null,li:null,fnb:null,lrr:0,lrg:0,ins:'✅ Sin reviews negativos'},
+  {pid:'sayulita',n:'Sayulita',r:'mx',t:'LFL',rev:30703,pp:78003,ly:22005,occ:0.627,occ_p:0.655,adr:31.16,tnc:8.65,tnc_p:9.36,tnc_ly:9.19,o25:0.512,a25:26.55,t25:9.19,adr_p:33.59,bka:4.03,hwa:4.6,bkn:0.2353,hwn:0.0,pn:0.1667,neu:0,n1:0,n2:0,n3:3,ov:88.9,fd:86.4,es:81.5,li:79.6,fnb:75.9,lrr:3,lrg:0,ins:'🧹 Limpieza+🔧Infra · 4/4 BK'},
+  {pid:'barranco',n:'Barranco',r:'pe',t:'LFL',rev:72205,pp:148616,ly:48619,occ:0.927,occ_p:0.962,adr:20.32,tnc:24.95,tnc_p:18.9,tnc_ly:15.75,o25:0.911,a25:15.65,t25:15.75,adr_p:18.45,bka:4.4,hwa:4.69,bkn:0.0345,hwn:0.0,pn:0.0204,neu:6,n1:0,n2:1,n3:1,ov:93.3,fd:97.5,es:91.1,li:92.2,fnb:87.4,lrr:15,lrg:403,ins:'📍 Ubicación · 1/2 Google'},
+  {pid:'cusco',n:'Cusco',r:'pe',t:'LFL',rev:91176,pp:228115,ly:71739,occ:0.892,occ_p:0.897,adr:26.55,tnc:8.08,tnc_p:9.01,tnc_ly:6.84,o25:0.792,a25:24.18,t25:6.84,adr_p:26.95,bka:4.66,hwa:4.97,bkn:0.0357,hwn:0.0,pn:0.023,neu:1,n1:0,n2:0,n3:1,ov:83.7,fd:90.0,es:79.1,li:89.9,fnb:85.2,lrr:19,lrg:358,ins:'🔊 Ruido · 1/2 BK'},
+  {pid:'bsas',n:'Buenos Aires',r:'pe',t:'LFL',rev:46707,pp:103181,ly:39969,occ:0.666,occ_p:0.583,adr:28.13,tnc:6.17,tnc_p:6.5,tnc_ly:9.19,o25:0.557,a25:23.54,t25:9.19,adr_p:26.66,bka:3.95,hwa:4.42,bkn:0.093,hwn:0.0,pn:0.0972,neu:14,n1:1,n2:0,n3:3,ov:null,fd:null,es:null,li:null,fnb:null,lrr:0,lrg:13,ins:'🧹Limpieza+👥Personal · 4/7 BK · 1 N1'},
+  {pid:'paracas',n:'Paracas',r:'pe',t:'LFL',rev:82919,pp:184360,ly:48040,occ:0.72,occ_p:0.903,adr:34.22,tnc:37.54,tnc_p:22.87,tnc_ly:24.2,o25:0.863,a25:18.76,t25:24.2,adr_p:32.12,bka:4.29,hwa:4.75,bkn:0.0606,hwn:0.0,pn:0.075,neu:3,n1:0,n2:0,n3:0,ov:90.7,fd:93.9,es:85.7,li:91.1,fnb:88.2,lrr:25,lrg:292,ins:'🧹 Limpieza · 2/3 BK'},
+  {pid:'huacachina',n:'Huacachina',r:'pe',t:'LFL',rev:87155,pp:217567,ly:57420,occ:0.745,occ_p:0.763,adr:25.44,tnc:29.27,tnc_p:29.95,tnc_ly:23.68,o25:0.561,a25:20.46,t25:23.68,adr_p:23.52,bka:4.62,hwa:4.82,bkn:0.0,hwn:0.0,pn:0,neu:3,n1:0,n2:0,n3:0,ov:86.1,fd:90.2,es:84.8,li:91.7,fnb:80.1,lrr:20,lrg:397,ins:'✅ Sin reviews negativos'},
+  {pid:'arequipa',n:'Arequipa',r:'pe',t:'LFL',rev:32220,pp:80559,ly:25174,occ:0.778,occ_p:0.809,adr:14.11,tnc:10.76,tnc_p:9.56,tnc_ly:10.38,o25:0.716,a25:13.63,t25:10.38,adr_p:16.43,bka:4.7,hwa:4.9,bkn:0.0,hwn:0.0,pn:0,neu:0,n1:0,n2:0,n3:0,ov:97.8,fd:95.6,es:100,li:100,fnb:100,lrr:5,lrg:221,ins:'✅ Sin reviews · Top Revinate'},
+  {pid:'quito',n:'Quito',r:'pe',t:'LFL',rev:14327,pp:38686,ly:10495,occ:0.564,occ_p:0.479,adr:13.93,tnc:4.77,tnc_p:7.5,tnc_ly:4.75,o25:0.376,a25:15.86,t25:4.75,adr_p:16.69,bka:0,hwa:0,bkn:0,hwn:0,pn:0,neu:0,n1:0,n2:0,n3:0,ov:null,fd:null,es:null,li:null,fnb:null,lrr:0,lrg:0,ins:'Sin datos de reviews'},
+  {pid:'colonia',n:'Colonia',r:'pe',t:'LFL',rev:11043,pp:27572,ly:8374,occ:0.527,occ_p:0.555,adr:25.82,tnc:1.75,tnc_p:1.86,tnc_ly:2.16,o25:0.456,a25:22.09,t25:2.16,adr_p:25.03,bka:0,hwa:0,bkn:0,hwn:0,pn:0.0222,neu:8,n1:0,n2:0,n3:0,ov:null,fd:null,es:null,li:null,fnb:null,lrr:0,lrg:0,ins:'💡 Experiencia · 1/1 BK'},
+  {pid:'montevideo',n:'Montevideo',r:'pe',t:'LFL',rev:17470,pp:42660,ly:13882,occ:0.722,occ_p:0.762,adr:27.32,tnc:2.39,tnc_p:2.23,tnc_ly:1.48,o25:0.745,a25:22.14,t25:1.48,adr_p:26.26,bka:0,hwa:0,bkn:0,hwn:0,pn:0.1034,neu:4,n1:1,n2:0,n3:1,ov:null,fd:null,es:null,li:null,fnb:null,lrr:0,lrg:0,ins:'🔊Ruido+🧹Limpieza · 3/3 BK · 0 afiliados'},
+  {pid:'posada',n:'Posada B&B',r:'pe',t:'LFL',rev:7535,pp:22224,ly:5578,occ:0.5,occ_p:0.75,adr:88.89,tnc:0.38,tnc_p:0.42,tnc_ly:0.65,o25:0.5,a25:65.24,t25:0.65,adr_p:70.63,bka:0,hwa:0,bkn:0,hwn:0,pn:0,neu:0,n1:0,n2:0,n3:0,ov:null,fd:null,es:null,li:null,fnb:null,lrr:0,lrg:0,ins:'Sin reviews en período'},
+];
+
+const REG={
+  // tnc=Ticket Noche A&B real · tncp=TNC presupuesto · ayb=ingresos A&B USD MTD · ayb5=LY A&B
+  all:{l:'🌎 RED · 29 props',  rev:1478892,pp:3465274,ly:1004167,pace:.984,pm:.394,occ:.726,adr:39.50,tnc:11.73,tncp:12.22,ayb:412218,ayb5:348302,aybpp:1187891,o25:.728,a25:31.23,t25:12.67,n1:13,bka:4.29,bkn:.074,hwa:4.71,hwn:.023},
+  co: {l:'🇨🇴 Colombia · 10', rev:468992, pp:1447412,ly:433208, pace:.810,pm:.324,occ:.672,adr:26.12,tnc:10.85,tncp:14.92,ayb:177307,ayb5:185307,aybpp:604116,o25:.731,a25:22.84,t25:9.47, n1:6, bka:4.33,bkn:.064,hwa:4.78,hwn:.018},
+  mi: {l:'🇺🇸 Miami · 1',     rev:156394, pp:376206, ly:135367, pace:1.039,pm:.416,occ:.856,adr:75.90,tnc:0,    tncp:0,    ayb:0,     ayb5:0,aybpp:0,     o25:.805,a25:67.23,t25:0,    n1:1, bka:3.88,bkn:.161,hwa:4.24,hwn:0},
+  mx: {l:'🇲🇽 Méx & CA · 8', rev:267021, pp:535013, ly:106302, pace:1.248,pm:.499,occ:.698,adr:34.23,tnc:5.89, tncp:8.03, ayb:56018, ayb5:30282,aybpp:169948, o25:.654,a25:23.19,t25:6.67, n1:4, bka:4.15,bkn:.103,hwa:4.52,hwn:.045},
+  pe: {l:'🦙 Perú/Sur · 10', rev:419170, pp:923880, ly:329290, pace:1.134,pm:.454,occ:.781,adr:23.99,tnc:17.22,tncp:15.12,ayb:178893, ayb5:130060,aybpp:474769, o25:.717,a25:20.89,t25:16.84,n1:2, bka:4.48,bkn:.069,hwa:4.89,hwn:.013},
+};
+
+const LOY=[
+  {n:'Colonia',     pid:'colonia',    ci:174,  goal:52.2, r:42, pct:.805},
+  {n:'San José',    pid:'sanjose',    ci:454,  goal:136.2,r:104,pct:.763},
+  {n:'Bogotá',      pid:'bogota',     ci:239,  goal:71.7, r:38, pct:.530},
+  {n:'Bacalar',     pid:'bacalar',    ci:116,  goal:34.8, r:18, pct:.518},
+  {n:'Casco Viejo', pid:'cascoviejo', ci:656,  goal:196.8,r:94, pct:.478},
+  {n:'Quito',       pid:'quito',      ci:222,  goal:66.6, r:30, pct:.451},
+  {n:'Paracas',     pid:'paracas',    ci:430,  goal:129,  r:41, pct:.318},
+  {n:'Cartagena C.',pid:'cartagena',  ci:442,  goal:132.6,r:40, pct:.302},
+  {n:'La Fortuna',  pid:'lafortuna',  ci:446,  goal:133.8,r:39, pct:.292},
+  {n:'Tayrona',     pid:'tayrona',    ci:267,  goal:80.1, r:21, pct:.262},
+  {n:'Arequipa',    pid:'arequipa',   ci:416,  goal:124.8,r:30, pct:.240},
+  {n:'Santa Marta', pid:'santamarta', ci:348,  goal:104.4,r:23, pct:.220},
+  {n:'San Andrés',  pid:'sanandres',  ci:203,  goal:60.9, r:13, pct:.214},
+  {n:'Getsemaní',   pid:'getsemani',  ci:242,  goal:72.6, r:15, pct:.207},
+  {n:'Pto.Escondido',pid:'puertoesc', ci:196,  goal:58.8, r:12, pct:.204},
+  {n:'Miami',       pid:'miami',      ci:591,  goal:177.3,r:34, pct:.192},
+  {n:'Guatapé',     pid:'guatape',    ci:225,  goal:67.5, r:13, pct:.193},
+  {n:'Salento',     pid:'salento',    ci:250,  goal:75,   r:12, pct:.160},
+  {n:'Barranco',    pid:'barranco',   ci:551,  goal:165.3,r:17, pct:.103},
+  {n:'Buenos Aires',pid:'bsas',       ci:303,  goal:90.9, r:12, pct:.132},
+  {n:'CDMX',        pid:'cdmx',       ci:342,  goal:102.6,r:15, pct:.146},
+  {n:'Oaxaca',      pid:'oaxaca',     ci:254,  goal:76.2, r:11, pct:.144},
+  {n:'Sayulita',    pid:'sayulita',   ci:146,  goal:43.8, r:3,  pct:.068},
+  {n:'Posada B&B',  pid:'posada',     ci:47,   goal:14.1, r:1,  pct:.071},
+  {n:'Cusco',       pid:'cusco',      ci:617,  goal:185.1,r:13, pct:.070},
+  {n:'Huacachina',  pid:'huacachina', ci:504,  goal:151.2,r:6,  pct:.040},
+  {n:'Medellín',    pid:'medellin',   ci:445,  goal:133.5,r:5,  pct:.037},
+  {n:'Cali',        pid:'cali',       ci:244,  goal:73.2, r:17, pct:.232},
+  {n:'Montevideo',  pid:'montevideo', ci:251,  goal:75.3, r:0,  pct:0},
+];
+
+const NAR={
+  all:['<p><strong class="g">✅ Revenue MTD $1.48M — pace 98.4%.</strong> LFL $1.28M creció <strong>+27.1% vs LY 2025</strong>. Las 4 nuevas props aportan $203K sin base LY.</p>',
+       '<p><strong class="g">✅ ADR +26.5% vs LY — el driver principal.</strong> La red pasó de $31.23 a $39.50. OCC estable 72.6% (−0.2pp). El alza de precio no erosionó demanda.</p>',
+       '<p><strong class="g">✅ TNC $11.73 — +9.0% vs LY.</strong> Ticket Noche A&amp;B: cuánto gasta cada huésped en A&B por noche. Perú lidera con $17.22. Oportunidad: Colombia ($10.85) y México & CA ($5.89) tienen gap vs benchmark de red.</p>',
+       '<p><strong class="r">🚨 13 alertas críticas activas — respuesta urgente requerida.</strong> Colombia 6 N1 (Tayrona 4: fraude digital + robos). Solo <strong>21%</strong> de reviews negativos respondidos — gap crítico vs SLA &gt;95%.</p>'],
+  co: ['<p><strong class="a">⚑ Colombia pace 81% — bajo meta.</strong> Bogotá (33%) y Santa Marta (36%) son los mayores gaps. Requiere revisión de estrategia de RM para Q2.</p>',
+       '<p><strong class="a">⚑ OCC −5.9pp vs LY</strong> a 67.2%. ADR subió de $22.84 a $26.12 <strong>(+14.4%)</strong>. El yield compensa parcialmente — estrategia deliberada de pricing.</p>',
+       '<p><strong class="g">✅ Getsemaní +63.3% vs LY.</strong> Salento +43.3%. Medellín +9.8%. Estas props compensan los rezagos de Bogotá y Santa Marta.</p>',
+       '<p><strong class="r">🚨 6 N1 en Colombia.</strong> Tayrona 4 N1 (fraude cargos ocultos + robos). Cartagena 2 N1. Auditoría de protocolos + respuesta pública en OTAs — acción CEO requerida.</p>'],
+  mi: ['<p><strong class="g">✅ Miami pace 207.5% — resultado excepcional.</strong> OCC 85.6% (+5pp vs LY) y ADR $75.90 (+12.9%) simultáneamente. La propiedad más rentable de la red.</p>',
+       '<p><strong class="r">🔴 15.5% reviews negativos — el peor ratio de la red.</strong> Limpieza (62.5/100 Revinate) e Infraestructura. <strong>0% de respuesta</strong> pública — riesgo reputacional alto.</p>',
+       '<p><strong class="a">⚑ Overall Experience 71.1/100 — crítico.</strong> Revenue excepcional no compensa experiencia deficiente. Si no se actúa en Q2, hay riesgo de erosión de demanda en H2.</p>'],
+  mx: ['<p><strong class="g">✅ México & CA pace 124.8%.</strong> La Fortuna supera el presupuesto (100.8%). ADR $34.23 (+47.6% vs LY) — efecto mix de nuevas props premium.</p>',
+       '<p><strong class="a">⚑ Casco Viejo 16.5% reviews negativos.</strong> 12/19 negativos mencionan ruido del rooftop. Issue operacional que requiere política de horarios — solución semana 1.</p>',
+       '<p><strong class="a">⚑ San José (53%) y Bacalar (53%) bajo pace.</strong> Curva de rampa normal para nuevas aperturas. Monitorear evolución vs benchmark de La Fortuna semana 3.</p>'],
+  pe: ['<p><strong class="g">✅ Perú/Sur pace 113.4% — región más sólida.</strong> $419K MTD, +27.3% vs LY. OCC 78.1% (+6.4pp vs LY) y ADR +14.8% simultáneamente.</p>',
+       '<p><strong class="g">✅ Ticket Noche A&amp;B $17.22 — el mejor de la red.</strong> Paracas y Huacachina superan $24/noche. El modelo de tours y actividades en Perú es replicable en Colombia y México.</p>',
+       '<p><strong class="g">✅ Revinate 90.3/100 — top de la red.</strong> Arequipa 97.8/100 Overall. Solo 3.9% reviews negativos. Perú es el benchmark operacional de la compañía.</p>'],
+};
+
+// ═══════════════════════════════════════════════════════════════
+// NAVEGACIÓN
+// ═══════════════════════════════════════════════════════════════
+function goTab(id,el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.mt').forEach(m=>{m.classList.remove('active');m.style.color='';m.style.fontWeight='';});
+  const tp=$('tp-'+id); if(!tp)return;
+  tp.classList.add('active');
+  if(el){el.classList.add('active');if(id==='pulse'){el.style.color='var(--orange)';el.style.fontWeight='800';}}
+  const builders={pulse:buildPulse,upgrades:buildUpgrades,overview:buildOV,rev:buildRev,exp:buildExp,revinate:buildRevinate,geomap:buildGeoMap,mapa:buildMapa,loyalty:buildLoyalty,props:buildProps,alertas:buildAlertas};
+  if(id==='charts'&&!CCharts){buildCharts();CCharts=true;return;}
+  if(builders[id]) builders[id]();
+}
+
+function setReg(reg,el){
+  CReg=reg; CProp=null; closePropDrawer();
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  buildPropList(); buildSbKpi();
+  const act=document.querySelector('.tab-panel.active');
+  if(!act) return;
+  const id=act.id.replace('tp-','');
+  goTab(id,null);
+}
+
+function filterSb(q){
+  document.querySelectorAll('#prop-list .pr').forEach(i=>{
+    i.style.display=(i.dataset.n||'').toLowerCase().includes(q.toLowerCase())?'':'none';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROP DRAWER — Panel lateral de propiedad (igual al dashboard de marzo)
+// ═══════════════════════════════════════════════════════════════
+function openPropDrawer(pid){
+  const p=PROPS.find(x=>x.pid===pid);
+  if(!p) return;
+  CProp=pid;
+  document.querySelectorAll('.pr').forEach(x=>x.classList.remove('active'));
+  const sb=document.querySelector('.pr[data-pid="'+pid+'"]');
+  if(sb) sb.classList.add('active');
+
+  const pa=pace(p);
+  const vr=p.ly>0?p.rev/p.ly-1:null;
+  const vo=p.o25>0?(p.occ-p.o25)*100:null;
+  const va=p.a25>0?p.adr/p.a25-1:null;
+  const qc=qclass(p);
+  const qlbl={tp:'⭐ Top Performer',ow:'👁 Watch Exp.',of:'📈 Oportunidad Revenue',br:'🔴 Brand Risk'};
+  const pc=pa>=1?'var(--ok)':pa>=.85?'var(--warn)':'var(--alert)';
+
+  const occVsPpto=p.occ_p>0?(p.occ-p.occ_p)*100:null;
+  const adrVsPpto=p.adr_p>0?p.adr/p.adr_p-1:null;
+  const tncVsPpto=p.tnc_p>0&&p.tnc>0?p.tnc/p.tnc_p-1:null;
+  const conv=CONV_RATIO[p.pid]||0;
+  const propReviews=REVIEWS_N1.filter(r=>r.pid===p.pid);
+
+  const reviewsHtml=propReviews.length>0?propReviews.map(r=>`
+    <div style="border-left:3px solid ${r.nivel==='N1'?'var(--alert)':'var(--warn)'};background:${r.nivel==='N1'?'var(--alert-l)':'var(--warn-l)'};padding:8px 10px;border-radius:0 5px 5px 0;margin-bottom:7px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:9px;font-weight:700;color:${r.nivel==='N1'?'var(--alert)':'var(--warn)'}">🔴 ${r.nivel} · ${r.ota} · ${r.stars}★ · ${r.categoria}</span>
+        <span style="font-size:9px;font-weight:700;color:${r.resp?'var(--ok)':'var(--alert)'}">${r.resp?'✅ Respondido':'❌ Sin respuesta'}</span>
+      </div>
+      <div style="font-size:11px;color:var(--gray-d);font-style:italic">"${r.texto}"</div>
+    </div>`).join('')
+    :'<div style="font-size:11px;color:var(--ok);padding:6px 0">✅ Sin alertas N1/N2 en el período</div>';
+
+  let alerts='';
+  if(pa<.85) alerts+=`<div class="pd-alert r">⚠ Ventas bajo el ritmo — ${(pa*100).toFixed(0)}% del objetivo diario. Gap: ${usd(p.pp*D/DM-p.rev)}</div>`;
+  else if(pa>=1) alerts+=`<div class="pd-alert g">✅ Sobre el ritmo — ${(pa*100).toFixed(0)}%. Exceso: +${usd(p.rev-p.pp*D/DM)}</div>`;
+  if(p.n1>0) alerts+=`<div class="pd-alert r">🚨 ${p.n1} alerta${p.n1>1?'s':''} crítica${p.n1>1?'s':''} — requiere respuesta urgente</div>`;
+  if(p.ov!=null&&p.ov<79) alerts+=`<div class="pd-alert a">👁 Satisfacción ${p.ov}/100 — bajo el objetivo de 87</div>`;
+  if(p.pn>.12) alerts+=`<div class="pd-alert a">📉 ${(p.pn*100).toFixed(0)}% reseñas negativas — umbral de riesgo: >12%</div>`;
+
+  $('pd-name').textContent=p.n;
+  $('pd-tags').innerHTML=
+    `<span class="rbg reg-${p.r}">${RF[p.r]} ${RN[p.r]}</span>`+
+    `<span class="qbg ${qc}">${qlbl[qc]}</span>`+
+    `<span class="${p.t==='NUEVA'?'tnew':'tlfl'}">${p.t}</span>`+
+    (p.n1>0?`<span style="background:var(--alert);color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px">${p.n1} alerta 🚨</span>`:'');
+
+  $('pd-body').innerHTML=`
+  ${alerts}
+  <div class="pd-section-t">💰 Revenue y Ritmo de Ventas</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+    <div class="pd-kpi"><div class="pd-kpi-l">Ingresos MTD</div><div class="pd-kpi-v o">${usd(p.rev)}</div><div class="pd-kpi-s">${(pa*100).toFixed(0)}% del ritmo</div></div>
+    <div class="pd-kpi"><div class="pd-kpi-l">vs 2025</div><div class="pd-kpi-v ${vr!=null&&vr>=0?'g':'r'}">${vr!=null?pf(vr,true):'🆕 Nueva'}</div><div class="pd-kpi-s">${p.ly>0?'LY: '+usd(p.ly):'Primera temporada'}</div></div>
+    <div class="pd-kpi"><div class="pd-kpi-l">vs Presupuesto</div><div class="pd-kpi-v ${p.rev/p.pp>=.38?'g':'a'}">${pf(p.rev/p.pp)}</div><div class="pd-kpi-s">Ppto mes: ${usd(p.pp)}</div></div>
+  </div>
+  <div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--gray);margin-bottom:4px">
+      <span>Ritmo de ventas · Día ${D} de ${DM} <span style="color:var(--gray)">(pace: ingresos reales ÷ objetivo proporcional)</span></span>
+      <span style="font-weight:700;color:${pc}">${(pa*100).toFixed(1)}%</span>
+    </div>
+    <div style="height:8px;background:var(--gray-m);border-radius:4px;overflow:hidden;position:relative">
+      <div style="height:100%;background:${pc};width:${Math.min(pa/2,1)*100}%;border-radius:4px"></div>
+      <div style="position:absolute;top:0;left:50%;width:2px;height:100%;background:rgba(0,0,0,.2)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--gray);margin-top:2px"><span>0%</span><span>100% objetivo</span><span>200%</span></div>
+  </div>
+  <div class="pd-section-t">📊 Ocupación · Tarifa · Ingreso por Cama <span style="font-weight:400;font-size:10px">(Real vs Presupuesto vs 2025)</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;font-size:10px">
+    <div style="background:var(--gray-l);border-radius:6px;padding:8px">
+      <div style="font-weight:700;text-transform:uppercase;color:var(--gray);font-size:9px;margin-bottom:4px">Ocupación</div>
+      <div style="font-size:18px;font-weight:900">${pf(p.occ)}</div>
+      <div style="margin-top:4px;display:flex;justify-content:space-between">
+        <span style="color:var(--gray)">Ppto: <b>${p.occ_p?pf(p.occ_p):'—'}</b></span>
+        <span style="color:${occVsPpto!=null&&occVsPpto>=-1?'var(--ok)':'var(--alert)'}">${occVsPpto!=null?(occVsPpto>=0?'+':'')+occVsPpto.toFixed(1)+'pp':'—'}</span>
+      </div>
+      <div style="color:var(--gray);margin-top:2px">2025: ${p.o25>0?pf(p.o25):'—'}<span style="color:${vo!=null&&vo>=0?'var(--ok)':'var(--alert)'}"> ${vo!=null?(vo>=0?'↑+':'↓')+Math.abs(vo).toFixed(1)+'pp':''}</span></div>
+    </div>
+    <div style="background:var(--gray-l);border-radius:6px;padding:8px">
+      <div style="font-weight:700;text-transform:uppercase;color:var(--gray);font-size:9px;margin-bottom:4px">Tarifa (ADR)</div>
+      <div style="font-size:18px;font-weight:900">${usd(p.adr,2)}</div>
+      <div style="margin-top:4px;display:flex;justify-content:space-between">
+        <span style="color:var(--gray)">Ppto: <b>${p.adr_p?usd(p.adr_p,0):'—'}</b></span>
+        <span style="color:${adrVsPpto!=null&&adrVsPpto>=0?'var(--ok)':'var(--alert)'}">${adrVsPpto!=null?pf(adrVsPpto,true):'—'}</span>
+      </div>
+      <div style="color:var(--gray);margin-top:2px">2025: ${p.a25>0?usd(p.a25,2):'—'}<span style="color:${va!=null&&va>0?'var(--ok)':'var(--alert)'}"> ${va!=null?pf(va,true):''}</span></div>
+    </div>
+    <div style="background:var(--gray-l);border-radius:6px;padding:8px">
+      <div style="font-weight:700;text-transform:uppercase;color:var(--gray);font-size:9px;margin-bottom:4px">Ticket Noche A&amp;B (TNC)</div>
+      <div style="font-size:18px;font-weight:900">${p.tnc>0?usd(p.tnc,2):'—'}</div>
+      <div style="margin-top:4px;display:flex;justify-content:space-between">
+        <span style="color:var(--gray)">Ppto: <b>${p.tnc_p?usd(p.tnc_p,2):'—'}</b></span>
+        <span style="color:${tncVsPpto!=null&&tncVsPpto>=0?'var(--ok)':'var(--alert)'}">${tncVsPpto!=null?pf(tncVsPpto,true):'—'}</span>
+      </div>
+      <div style="color:var(--gray);margin-top:2px">2025: ${p.tnc_ly?usd(p.tnc_ly,2):'—'}</div>
+    </div>
+  </div>
+  <div class="pd-section-t">⭐ Reseñas OTA · Huéspedes</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+    <div class="pd-kpi" style="border-top-color:var(--blue)">
+      <div class="pd-kpi-l">Booking.com</div>
+      <div class="pd-kpi-v" style="color:${p.bka?(p.bka>=4.5?'var(--ok)':p.bka>=4?'var(--warn)':'var(--alert)'):'var(--gray)'}">${p.bka?p.bka.toFixed(2)+'★':'—'}</div>
+      <div class="pd-kpi-s" style="color:${p.bkn!=null?cn(p.bkn):'var(--gray)'}">${p.bkn!=null?(p.bkn*100).toFixed(0)+'% negativos':'—'}</div>
+    </div>
+    <div class="pd-kpi" style="border-top-color:var(--orange)">
+      <div class="pd-kpi-l">Hostelworld</div>
+      <div class="pd-kpi-v" style="color:${p.hwa?(p.hwa>=4.5?'var(--ok)':p.hwa>=4?'var(--warn)':'var(--alert)'):'var(--gray)'}">${p.hwa?p.hwa.toFixed(2)+'★':'—'}</div>
+      <div class="pd-kpi-s" style="color:${p.hwn!=null?cn(p.hwn):'var(--gray)'}">${p.hwn!=null?(p.hwn*100).toFixed(0)+'% negativos':'—'}</div>
+    </div>
+    <div class="pd-kpi" style="border-top-color:${conv>0.04?'var(--ok)':conv>0.025?'var(--warn)':'var(--gray)'}">
+      <div class="pd-kpi-l">Conversión encuestas</div>
+      <div class="pd-kpi-v" style="color:${conv>0.04?'var(--ok)':conv>0.025?'var(--warn)':'var(--gray)'}">${conv>0?(conv*100).toFixed(1)+'%':'—'}</div>
+      <div class="pd-kpi-s">Respondidas ÷ check-ins</div>
+    </div>
+  </div>
+  <div style="background:${p.pn>.12||p.n1>0?'var(--alert-l)':p.pn>.05?'var(--warn-l)':'var(--ok-l)'};border-radius:6px;padding:8px 10px;font-size:11px;color:${p.pn>.12||p.n1>0?'var(--alert)':p.pn>.05?'var(--warn)':'var(--ok)'};margin-bottom:12px">${p.ins}</div>
+  ${p.ov!=null?`
+  <div class="pd-section-t">📋 Satisfacción Revinate <span style="font-weight:400;font-size:10px">(objetivo: 87+ / 100)</span></div>
+  <div style="margin-bottom:12px">
+    ${[['Experiencia General',p.ov,87],['Recepción (Front Desk)',p.fd,90],['Socialización',p.es,85],['Limpieza',p.li,87],['Alimentos y Bebidas',p.fnb,88]].filter(x=>x[1]!=null).map(([lbl,val,kpi])=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+      <div style="font-size:11px;color:var(--gray);width:130px;flex-shrink:0">${lbl}</div>
+      <div style="flex:1;height:6px;background:var(--gray-m);border-radius:3px;overflow:hidden;position:relative">
+        <div style="height:100%;background:${val>=kpi?'var(--ok)':val>=kpi-8?'var(--warn)':'var(--alert)'};width:${val}%;border-radius:3px"></div>
+        <div style="position:absolute;top:0;left:${kpi}%;width:1.5px;height:100%;background:rgba(0,0,0,.3)"></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:${val>=kpi?'var(--ok)':val>=kpi-8?'var(--warn)':'var(--alert)'};width:36px;text-align:right">${val.toFixed(0)}</div>
+    </div>`).join('')}
+  </div>`:'<div class="nota" style="margin-bottom:12px">Sin datos de satisfacción Revinate en este período</div>'}
+  ${p.n1>0||p.n2>0?`
+  <div class="pd-section-t">🚨 Comentarios Críticos <span style="font-weight:400;font-size:10px">(reseñas que requieren respuesta urgente)</span></div>
+  <div style="margin-bottom:12px">${reviewsHtml}</div>`:''}
+  ${(()=>{const l=LOY.find(x=>x.pid===p.pid);if(!l)return'';
+  const pct=l.r/l.ci;
+  return `<div class="pd-section-t">💎 Loyalty · Afiliaciones <span style="font-weight:400;font-size:10px">(meta: 30% de huéspedes se afilian)</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+    <div class="pd-kpi"><div class="pd-kpi-l">Afiliados</div><div class="pd-kpi-v" style="color:var(--purple)">${l.r}</div><div class="pd-kpi-s">${(l.pct*100).toFixed(0)}% de la meta</div></div>
+    <div class="pd-kpi"><div class="pd-kpi-l">Check-ins</div><div class="pd-kpi-v">${l.ci}</div><div class="pd-kpi-s">Tasa: ${(pct*100).toFixed(1)}% afiliados</div></div>
+    <div class="pd-kpi"><div class="pd-kpi-l">Meta mensual</div><div class="pd-kpi-v">${l.goal.toFixed(0)}</div><div class="pd-kpi-s">30% × ${l.ci} huéspedes</div></div>
+  </div>`;})()}
+  <div class="pd-section-t">🗺 Posición Estratégica</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
+    <div class="pd-kpi ${qc}"><div class="pd-kpi-l">Cuadrante</div><div style="font-size:13px;font-weight:700">${qlbl[qc]}</div></div>
+    <div class="pd-kpi"><div class="pd-kpi-l">Tipo</div><div class="pd-kpi-v">${p.t==='NUEVA'?'🆕 Nueva apertura':'📊 LFL Comparable'}</div></div>
+  </div>
+  <div style="font-size:10px;color:var(--gray);padding:8px 0">
+    ${qc==='tp'?'Propiedad en cuadrante ideal: ventas sobre objetivo y buena satisfacción. Referente para la red.':
+      qc==='ow'?'Ventas sólidas pero con alertas de experiencia. Actuar antes de que afecte la demanda futura.':
+      qc==='of'?'Excelente satisfacción pero potencial de revenue sin realizar. Revisar estrategia de precios y canales.':
+      'Requiere atención: ventas bajo objetivo y alertas de experiencia activas.'}
+  </div>`;
+
+  $('prop-drawer').classList.add('open');
+  $('pd-overlay').classList.add('open');
+  const act=document.querySelector('.tab-panel.active');
+  if(act){const id=act.id.replace('tp-','');if(['rev','exp','revinate','loyalty','props'].includes(id))goTab(id,null);}
+}
+
+function closePropDrawer(){
+  const d=$('prop-drawer'),o=$('pd-overlay');
+  if(d)d.classList.remove('open');
+  if(o)o.classList.remove('open');
+  document.querySelectorAll('.pr').forEach(x=>x.classList.remove('active'));
+  CProp=null;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════════════════
+function buildPropList(){
+  const ps=CReg==='all'?PROPS:PROPS.filter(p=>p.r===CReg);
+  const byR={};
+  ps.forEach(p=>{if(!byR[p.r])byR[p.r]=[];byR[p.r].push(p);});
+  let h='';
+  Object.entries(byR).forEach(([reg,rps])=>{
+    const pa=rps.reduce((s,p)=>s+p.rev,0)/(rps.reduce((s,p)=>s+p.pp*D/DM,0)||1);
+    h+=`<div class="rh" onclick="this.classList.toggle('collapsed');document.getElementById('rs-${reg}').classList.toggle('collapsed')">
+      <span style="width:8px;height:8px;border-radius:50%;background:${RC[reg]};flex-shrink:0;display:inline-block"></span>
+      <span style="font-size:11px;font-weight:700;color:${RC[reg]}">${RF[reg]} ${RN[reg]}</span>
+      <span class="fc" style="color:${cp(pa)}">${pf(pa)}</span>
+      <span class="rh-arrow">▾</span>
+    </div><div class="rps" id="rs-${reg}">`;
+    rps.sort((a,b)=>b.rev-a.rev).forEach(p=>{
+      const pa2=pace(p),qc2=pa2>=1?'tp':pa2>=.85?'ow':'of';
+      const isRisk=p.n1>0||p.pn>.12;
+      h+=`<div class="pr" data-n="${p.n}" data-pid="${p.pid}" onclick="openPropDrawer('${p.pid}')">
+        <span>${p.n}${isRisk?'<span style="color:var(--alert);margin-left:4px;font-size:10px">⚑</span>':''}</span>
+        <span class="pq ${qc2}">${pf(pa2)}</span>
+      </div>`;
+    });
+    h+='</div>';
+  });
+  $('prop-list').innerHTML=h;
+}
+
+function buildSbKpi(){
+  const d=REG[CReg]||REG.all;
+  const pa=d.rev/(d.pp*D/DM);
+  const vr=d.ly>0?d.rev/d.ly-1:null;
+  $('sb-kpi').innerHTML=
+    `<div style="background:var(--orange-l);border-radius:4px;padding:6px;text-align:center">
+      <div style="font-size:8px;color:var(--orange);font-weight:700;text-transform:uppercase">Pace</div>
+      <div style="font-size:14px;font-weight:900;color:${cp(pa)}">${pf(pa)}</div>
+    </div>
+    <div style="background:var(--ok-l);border-radius:4px;padding:6px;text-align:center">
+      <div style="font-size:8px;color:var(--ok);font-weight:700;text-transform:uppercase">YoY</div>
+      <div style="font-size:14px;font-weight:900;color:var(--ok)">${vr!=null?pf(vr,true):'—'}</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PULSE — Briefing ejecutivo de la red
+// ═══════════════════════════════════════════════════════════════
+function buildPulse(){
+  const d=REG[CReg]||REG.all;
+  const ps=CReg==='all'?PROPS:PROPS.filter(p=>p.r===CReg);
+  $('pulse-title').textContent='⚡ PULSE — '+d.l;
+
+  // Panoramas
+  const pm=$('p-pmes'),pp=$('p-pace');
+  if(pm){pm.textContent=pf(d.pm);pm.style.color=d.pm>=.38?'var(--ok)':d.pm>=.32?'var(--warn)':'var(--alert)';}
+  if(pp){pp.textContent=pf(d.pace);pp.style.color=cp(d.pace);}
+
+  // KPIs ejecutivos (6)
+  const vr=d.ly>0?d.rev/d.ly-1:null,va=d.a25>0?d.adr/d.a25-1:null;
+  const vo=d.o25>0?(d.occ-d.o25)*100:null,vt=d.t25>0?d.tnc/d.t25-1:null;
+  const rs=d.rev>=1e6?'$'+(d.rev/1e6).toFixed(2)+'M':'$'+(d.rev/1000).toFixed(0)+'K';
+  $('p-kpis').innerHTML=
+    kpiCard('or','Revenue MTD',rs,vr!=null?(vr>=0?'↑ +':'')+pf(vr,true)+' vs LY':'—',vr>=0?'g':'r')+
+    kpiCard('bl','Ocupación',pf(d.occ),vo!=null?(vo>=0?'↑ +':'↓ ')+Math.abs(vo).toFixed(1)+'pp vs LY':'—',vo!=null&&vo>=-1?'g':'r')+
+    kpiCard('ok','ADR',usd(d.adr,2),va!=null?'↑ +'+pf(va)+' vs LY':'—','g')+
+    kpiCard('wn','Ticket Noche A&B',d.tnc>0?usd(d.tnc,2):'—',d.tnc>0?(d.tncp>0?'Ppto: '+usd(d.tncp,2)+' · '+(d.tnc>=d.tncp?'▲':'▼')+(Math.abs(d.tnc/d.tncp-1)*100).toFixed(0)+'%':'Sin A&B'):'Sin A&B','nd')+
+    kpiCard('al','Alertas críticas',''+d.n1,d.n1>0?d.n1+' prop'+( d.n1>1?'s':'')+' con alertas':'✅ Sin casos activos',d.n1>0?'r':'g')+
+    kpiCard('','BK vs HW',d.bka.toFixed(2)+'★','BK '+pf(d.bkn)+' neg · HW '+pf(d.hwn||0)+' neg','nd','var(--purple)');
+
+  // Narrativa
+  $('p-narr').innerHTML='<div class="narc">'+(NAR[CReg]||NAR.all).join('')+'</div>';
+
+  // Región cards
+  const regs=CReg==='all'?['co','mi','mx','pe']:[CReg];
+  $('p-regs').style.gridTemplateColumns=regs.length===1?'1fr':'repeat(4,1fr)';
+  $('p-regs').innerHTML=regs.map(reg=>{
+    const d2=REG[reg];const pa=d2.rev/(d2.pp*D/DM);
+    const vr2=d2.ly>0?d2.rev/d2.ly-1:null,va2=d2.a25>0?d2.adr/d2.a25-1:null;
+    const vo2=d2.o25>0?(d2.occ-d2.o25)*100:null;
+    return `<div class="card" style="border-top:3px solid ${RC[reg]}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+        <div><div style="font-size:12px;font-weight:800">${d2.l}</div>
+          <div style="font-size:20px;font-weight:900">${d2.rev>=1e6?'$'+(d2.rev/1e6).toFixed(2)+'M':'$'+(d2.rev/1000).toFixed(0)+'K'}</div></div>
+        <div style="text-align:right"><div style="font-size:22px;font-weight:900;color:${cp(pa)}">${pf(pa)}</div><div style="font-size:10px;color:var(--gray)">Pace</div></div>
+      </div>
+      <div style="height:6px;background:var(--gray-m);border-radius:3px;overflow:hidden;margin-bottom:8px;position:relative">
+        <div style="height:100%;background:${cp(pa)};width:${Math.min(pa/2,1)*100}%;border-radius:3px"></div>
+        <div style="position:absolute;top:0;left:50%;width:1.5px;height:100%;background:rgba(0,0,0,.2)"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+        <div class="rc-mini"><div>OCC</div><div style="color:${vo2!=null&&vo2>=-1?'var(--ok)':'var(--warn)'}">${pf(d2.occ)}</div><div>${vo2!=null?(vo2>=0?'+':'')+vo2.toFixed(1)+'pp':'—'}</div></div>
+        <div class="rc-mini"><div>ADR</div><div style="color:var(--ok)">${usd(d2.adr,0)}</div><div style="color:var(--ok)">${va2!=null?'+'+pf(va2):'—'}</div></div>
+        <div class="rc-mini"><div>YoY</div><div style="color:${vr2!=null&&vr2>=0?'var(--ok)':'var(--alert)'}">${vr2!=null?pf(vr2,true):'🆕'}</div><div>${d2.n1>0?'🚨'+d2.n1+' N1':'✅'}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Brand Risk
+  const crit=ps.filter(p=>p.pn>.12||p.n1>0).sort((a,b)=>b.n1-a.n1||b.pn-a.pn).slice(0,5);
+  $('p-risk').innerHTML=crit.length?crit.map(p=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="openPropDrawer('${p.pid}')">
+      <div><strong style="font-size:12px">${p.n}</strong> <span class="nd" style="font-size:10px">${RF[p.r]}</span>${p.n1>0?`<span class="qbg br" style="margin-left:4px">${p.n1} N1</span>`:''}</div>
+      <div style="text-align:right"><div style="font-size:13px;font-weight:800;color:${cn(p.pn)}">${pf(p.pn)} neg</div><div style="font-size:10px;color:var(--gray)">BK ${p.bka?p.bka.toFixed(2)+'★':'—'} · HW ${p.hwa?p.hwa.toFixed(2)+'★':'—'}</div></div>
+    </div>`).join(''):'<div class="g" style="padding:10px;font-size:12px">✅ Sin Brand Risk crítico</div>';
+
+  // Loyalty mini
+  const rl=CReg==='all'?LOY:LOY.filter(l=>{const p=PROPS.find(pp=>pp.pid===l.pid);return p&&p.r===CReg;});
+  const tot=rl.reduce((s,l)=>s+l.r,0),totG=rl.reduce((s,l)=>s+l.goal,0);
+  $('p-loy').innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:10px"><span class="nd" style="font-size:11px">${tot} afiliados</span><strong style="font-size:13px;color:${tot/totG>=.4?'var(--ok)':'var(--warn)'}">${pf(tot/totG)} del goal</strong></div>`+
+    [...rl].sort((a,b)=>b.pct-a.pct).slice(0,5).map(l=>`<div class="pi"><div class="ph"><span>${l.n}</span><span style="font-weight:700;color:${l.pct>=1?'var(--ok)':l.pct>=.4?'var(--warn)':'var(--alert)'}">${l.r} · ${pf(l.pct)}</span></div><div class="pb"><div class="pf" style="width:${Math.min(l.pct*100,100)}%;background:${l.pct>=1?'var(--ok)':l.pct>=.4?'var(--warn)':'var(--alert)'}"></div></div></div>`).join('');
+
+  // Pace mini chart
+  buildPaceMini();
+  setTimeout(()=>{buildPulseExtra();},100);
+}
+
+function kpiCard(cls,lbl,val,sub,scls,topColor){
+  const tc=topColor?`border-top-color:${topColor}`:''
+  return `<div class="kt ${cls}" style="${tc}"><div class="kl">${lbl}</div><div class="kv ${cls||''}">${val}</div><div class="ks ${scls||''}">${sub}</div></div>`;
+}
+
+function buildPaceMini(){
+  dc('c-pace-mini');
+  const c=$('c-pace-mini');if(!c)return;
+  CI['c-pace-mini']=new Chart(c,{type:'bar',
+    data:{labels:['Colombia','Miami','Méx & CA','Perú/Sur'],
+      datasets:[
+        {label:'Pace 2026',
+         data:[REG.co.pace*100, REG.mi.pace*100, REG.mx.pace*100, REG.pe.pace*100],
+         backgroundColor:['#2563EBBB','#7C3AEDBB','#059669BB','#D97706BB'],
+         borderColor:['#2563EB','#7C3AED','#059669','#D97706'],
+         borderWidth:2,borderRadius:6},
+        {label:'Meta: 100%',data:[100,100,100,100],
+         type:'line',borderColor:'rgba(0,0,0,.18)',borderDash:[4,3],
+         borderWidth:1.5,pointRadius:0,fill:false}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TIP,callbacks:{label:c=>c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}},
+        annotation:{annotations:{
+          goal:{type:'label',xValue:1,yValue:112,
+                content:'Meta: 100%',color:'rgba(0,0,0,.3)',font:{size:9}}
+        }}
+      },
+      scales:{
+        x:{ticks:{color:'#585856',font:{size:11,weight:'600'}},grid:{display:false}},
+        y:{min:0,ticks:{color:'#585856',font:{size:9},callback:v=>v+'%'},grid:{color:GC}}
+      }
+    }});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OVERVIEW — Vista general
+// ═══════════════════════════════════════════════════════════════
+
+// ── Format large numbers ─────────────────────────────────────
+function fmt(v){
+  if(!v||isNaN(v)) return '$0';
+  if(v>=1e6) return '$'+(v/1e6).toFixed(1)+'M';
+  if(v>=1e3) return '$'+Math.round(v/1000)+'K';
+  return '$'+Math.round(v);
+}
+
+function buildOV(){
+
+  // ── OCC vs ADR Scatter ───────────────────────────────────
+  const _sc=$('c-ov-scat');
+  if(_sc){
+    dc('c-ov-scat');
+    const _sps=CReg==='all'?PROPS:PROPS.filter(p=>p.r===CReg);
+    CI['c-ov-scat']=new Chart(_sc,{type:'scatter',
+      data:{datasets:['co','mi','mx','pe'].map(reg=>({
+        label:{co:'Colombia',mi:'Miami',mx:'Méx & CA',pe:'Perú/Sur'}[reg],
+        data:_sps.filter(p=>p.r===reg).map(p=>({x:+(p.occ*100).toFixed(1),y:+p.adr.toFixed(2),label:p.n,pid:p.pid})),
+        backgroundColor:{co:'#2563EBAA',mi:'#7C3AEDAA',mx:'#059669AA',pe:'#D97706AA'}[reg],
+        borderColor:{co:'#2563EB',mi:'#7C3AED',mx:'#059669',pe:'#D97706'}[reg],
+        pointRadius:9,pointHoverRadius:13,borderWidth:1.5,
+      }))},
+      options:{responsive:true,maintainAspectRatio:false,
+        onClick:(e,els)=>{if(els.length){const r=els[0].element.$context.raw;if(r?.pid)openPropDrawer(r.pid);}},
+        plugins:{
+          legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},
+          tooltip:{...TIP,callbacks:{label:c=>' '+c.raw.label+'  OCC '+c.parsed.x+'%  ADR $'+c.parsed.y}}
+        },
+        scales:{
+          x:{title:{display:true,text:'OCC %',font:{size:10},color:'#666'},
+             ticks:{callback:v=>v+'%',font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}},
+          y:{title:{display:true,text:'ADR USD',font:{size:10},color:'#666'},
+             ticks:{callback:v=>'$'+v,font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}}
+        }
+      }
+    });
+  }
+
+  $('ov-regs').innerHTML=['co','mi','mx','pe'].map(reg=>{
+    const d=REG[reg],pa=d.rev/(d.pp*D/DM),vr=d.ly>0?d.rev/d.ly-1:null;
+    return `<div class="kt" style="border-top-color:${RC[reg]}"><div class="kl">${d.l}</div><div class="kv" style="color:${RC[reg]}">${d.rev>=1e6?'$'+(d.rev/1e6).toFixed(2)+'M':'$'+(d.rev/1000).toFixed(0)+'K'}</div><div class="ks">Pace: <strong style="color:${cp(pa)}">${pf(pa)}</strong> · YoY: <strong class="${vr&&vr>0?'g':'r'}">${vr!=null?pf(vr,true):'—'}</strong></div></div>`;
+  }).join('');
+
+  // Tabla OCC/ADR/TNC
+  // A&B por región en USD (fuente: Excel A&B por País, convertido a USD)
+  const rows=[
+    {l:'🌎 Red',      o6:.726,o5:.728,a6:39.50,a5:31.23,t6:11.73,t5:10.76,ayb6:412218,ayb5:348302},
+    {l:'🇨🇴 Colombia',o6:.672,o5:.731,a6:26.12,a5:22.84,t6:10.85,t5:9.47, ayb6:177307,ayb5:185307},
+    {l:'🇺🇸 Miami',   o6:.856,o5:.805,a6:75.90,a5:67.23,t6:0,    t5:0,    ayb6:0,     ayb5:0},
+    {l:'🇲🇽 Méx&CA',  o6:.698,o5:.654,a6:34.23,a5:23.19,t6:5.89, t5:6.67, ayb6:56018, ayb5:30282},
+    {l:'🦙 Perú/Sur', o6:.781,o5:.717,a6:23.99,a5:20.89,t6:17.22,t5:16.84,ayb6:178893,ayb5:130060},
+  ];
+  $('ov-tbody').innerHTML=rows.map(r=>{
+    const dO=(r.o6-r.o5)*100,dA=r.a5>0?r.a6/r.a5-1:null,dT=r.t5>0?r.t6/r.t5-1:null;
+    const dAyb=r.ayb5>0?r.ayb6/r.ayb5-1:null;
+    return `<tr><td><strong>${r.l}</strong></td><td>${pf(r.o6)}</td><td class="nd">${pf(r.o5)}</td><td class="${dO>=-1?'g':'r'}">${(dO>=0?'+':'')+dO.toFixed(1)+'pp'}</td><td>${usd(r.a6,2)}</td><td class="nd">${usd(r.a5,2)}</td><td class="${dA&&dA>0?'g':'r'}">${dA?pf(dA,true):'—'}</td><td>${r.t6>0?usd(r.t6,2):'—'}</td><td class="nd">${r.t5>0?usd(r.t5,2):'—'}</td><td class="${dT&&dT>0?'g':'a'}">${dT?pf(dT,true):'—'}</td><td class="mono">${r.ayb6>0?usd(r.ayb6):'—'}</td><td class="mono nd">${r.ayb5>0?usd(r.ayb5):'—'}</td><td class="${dAyb!=null&&dAyb>=0?'g':'r'}">${dAyb!=null?pf(dAyb,true):'—'}</td>
+    </tr>`;
+  }).join('')
+  const _rD=CReg==='all'?REG.all:REG[CReg];
+  const _a6=_rD?.ayb||0,_a5=_rD?.ayb5||0,_app=_rD?.aybpp||0;
+  const _aMtd=_app*(D/DM),_aYoy=_a5>0?_a6/_a5-1:null,_aPct=_app>0?_a6/_app:0;
+  const _ps3b=CReg==='all'?PROPS:PROPS.filter(p=>p.r===CReg);
+  const _tp3=_ps3b.filter(p=>p.tnc>0);
+  const _t253=_tp3.filter(p=>p.t25>0),_tpp3=_tp3.filter(p=>p.tnc_p>0);
+  const _tnc3=_tp3.length?_tp3.reduce((s,p)=>s+p.tnc,0)/_tp3.length:0;
+  const _t253v=_t253.length?_t253.reduce((s,p)=>s+p.t25,0)/_t253.length:0;
+  const _tppt3=_tpp3.length?_tpp3.reduce((s,p)=>s+p.tnc_p,0)/_tpp3.length:0;
+  const _tYoy3=_t253v>0?_tnc3/_t253v-1:null,_tVsP3=_tppt3>0?_tnc3/_tppt3-1:null;
+  const _topT3=[..._tp3].sort((a,b)=>b.tnc-a.tnc)[0];
+  const bx3=$('ov-ayb-boxes');
+  if(bx3){
+    const s1=_aYoy!=null?'vs 2025: <strong style="color:'+(_aYoy>=0?'var(--ok)':'var(--alert)')+'">'+pf(_aYoy,true)+'</strong> · LY '+fmt(_a5):'Sin base LY';
+    const s3=_tYoy3!=null?'vs 2025: <strong style="color:'+(_tYoy3>=0?'var(--ok)':'var(--alert)')+'">'+pf(_tYoy3,true)+'</strong> · LY '+usd(_t253v,2):'Sin base LY';
+    const s4=(_tVsP3!=null?'Real <strong style="color:'+(_tVsP3>=0?'var(--ok)':'var(--alert)')+'">'+pf(_tVsP3,true)+'</strong> vs ppto':'—')+' · Top: '+(_topT3?_topT3.n+' '+usd(_topT3.tnc,2):'—');
+    bx3.innerHTML=
+      '<div style="background:#fff;border:1.5px solid var(--bd);border-top:3px solid var(--mx);border-radius:8px;padding:12px 14px">'+
+      '<div style="font-size:9px;font-weight:700;color:#888;margin-bottom:4px">A&B INGRESOS MTD</div>'+
+      '<div style="font-size:20px;font-weight:900;color:var(--mx)">'+fmt(_a6)+'</div>'+
+      '<div style="font-size:10px;color:#888;margin-top:3px">'+s1+'</div></div>'+
+      '<div style="background:#fff;border:1.5px solid var(--bd);border-top:3px solid var(--mx);border-radius:8px;padding:12px 14px">'+
+      '<div style="font-size:9px;font-weight:700;color:#888;margin-bottom:4px">A&B PPTO MES</div>'+
+      '<div style="font-size:20px;font-weight:900;color:#585856">'+fmt(_app)+'</div>'+
+      '<div style="font-size:10px;color:#888;margin-top:3px">Avance: <strong style="color:'+(_aPct>=.4?'var(--ok)':'var(--warn)')+'">'+pf(_aPct)+'</strong> · pace '+pf(_a6/Math.max(_aMtd,1))+'</div></div>'+
+      '<div style="background:#fff;border:1.5px solid var(--bd);border-top:3px solid var(--purple);border-radius:8px;padding:12px 14px">'+
+      '<div style="font-size:9px;font-weight:700;color:#888;margin-bottom:4px">TNC TICKET NOCHE</div>'+
+      '<div style="font-size:20px;font-weight:900;color:var(--purple)">'+usd(_tnc3,2)+'</div>'+
+      '<div style="font-size:10px;color:#888;margin-top:3px">'+s3+'</div></div>'+
+      '<div style="background:#fff;border:1.5px solid var(--bd);border-top:3px solid var(--purple);border-radius:8px;padding:12px 14px">'+
+      '<div style="font-size:9px;font-weight:700;color:#888;margin-bottom:4px">TNC PRESUPUESTO</div>'+
+      '<div style="font-size:20px;font-weight:900;color:#585856">'+usd(_tppt3,2)+'</div>'+
+      '<div style="font-size:10px;color:#888;margin-top:3px">'+s4+'</div></div>';
+  }
+
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REVENUE — Tabla detallada con sort
+// ═══════════════════════════════════════════════════════════════
+function buildRev(){
+  const ps = CProp
+    ? PROPS.filter(p=>p.pid===CProp)
+    : (CReg==='all' ? PROPS : PROPS.filter(p=>p.r===CReg));
+
+  const regOrder = CReg==='all' ? ['co','mi','mx','pe'] : [CReg];
+  const RC2 = {co:'#2563EB',mi:'#7C3AED',mx:'#059669',pe:'#D97706'};
+  const RN2 = {co:'Colombia',mi:'Miami',mx:'Méx & CA',pe:'Perú/Sur'};
+
+  // Build chart
+  const cb = $('c-rev-bars');
+  if(cb){
+    dc('c-rev-bars');
+    const regPs = regOrder.map(r=>({
+      r, rev: PROPS.filter(p=>p.r===r).reduce((s,p)=>s+p.rev,0),
+      ly:  PROPS.filter(p=>p.r===r).reduce((s,p)=>s+p.ly,0),
+      pp:  PROPS.filter(p=>p.r===r).reduce((s,p)=>s+p.pp,0),
+    }));
+    CI['c-rev-bars'] = new Chart(cb, {type:'bar',
+      data:{
+        labels: regPs.map(r=>RN2[r.r]),
+        datasets:[
+          {label:'Rev MTD 2026', data:regPs.map(r=>r.rev),
+           backgroundColor:regPs.map(r=>RC2[r.r]+'BB'),
+           borderColor:regPs.map(r=>RC2[r.r]),borderWidth:1.5,borderRadius:6},
+          {label:'Rev LY 2025',  data:regPs.map(r=>r.ly),
+           backgroundColor:'rgba(0,0,0,.07)',borderColor:'rgba(0,0,0,.2)',borderWidth:1.5,borderRadius:6},
+          {label:'Ppto MTD',     data:regPs.map(r=>r.pp*(D/DM)),
+           type:'line',borderColor:'rgba(240,75,36,.6)',borderDash:[4,3],
+           borderWidth:2,pointRadius:5,pointBackgroundColor:'rgba(240,75,36,.8)',fill:false},
+        ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}},
+          tooltip:{...TIP,callbacks:{label:c=>c.dataset.label+': '+usd(c.parsed.y)}}},
+        scales:{x:{ticks:{font:{size:10}},grid:{display:false}},
+          y:{ticks:{callback:v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+(v/1000).toFixed(0)+'K'},grid:{color:GC}}}}});
+  }
+
+  // Sort logic
+  const sortCol  = typeof _revRevSortCol!=='undefined' ? _revRevSortCol : 0;
+  const sortAsc  = typeof _revRevSortAsc!=='undefined' ? _revRevSortAsc : true;
+
+  const tbody = $('rev-tbody');
+  if(!tbody) return;
+  let html2 = '';
+
+  regOrder.forEach(reg=>{
+    const rps = ps.filter(p=>p.r===reg);
+    if(!rps.length) return;
+    const rtot  = rps.reduce((s,p)=>s+p.rev,0);
+    const rly   = rps.reduce((s,p)=>s+p.ly,0);
+    const rpp   = rps.reduce((s,p)=>s+p.pp,0);
+    const rpa   = rtot/(rpp*D/DM);
+    const ryoy  = rly>0 ? rtot/rly-1 : null;
+    html2 += `<tr class="nsep" style="background:${RC2[reg]}18">
+      <td colspan="16" style="font-size:10px;font-weight:800;color:${RC2[reg]};padding:6px 10px">
+        ${RF[reg]} ${RN2[reg]} · ${rps.length} props · ${usd(rtot)} · Pace ${pf(rpa)} · YoY ${ryoy!=null?pf(ryoy,true):'—'}
+      </td></tr>`;
+
+    // Sort props
+    const sorted = [...rps].sort((a,b)=>{
+      const cols = [
+        (x)=>x.n,
+        null,null,
+        (x)=>x.rev,
+        (x)=>x.ly,
+        (x)=>x.pp,
+        (x)=>pace(x),
+        null,
+        (x)=>x.occ,
+        (x)=>x.o25,
+        null,
+        (x)=>x.adr,
+        null,null,
+        (x)=>x.tnc,
+        (x)=>pace(x),
+      ];
+      const fn = cols[sortCol];
+      if(!fn) return 0;
+      const av=fn(a), bv=fn(b);
+      if(typeof av==='string') return sortAsc?av.localeCompare(bv):bv.localeCompare(av);
+      return sortAsc?(av-bv):(bv-av);
+    });
+
+    sorted.forEach(p=>{
+      const pa   = pace(p);
+      const vr   = p.ly>0 ? p.rev/p.ly-1 : null;
+      const dOcc = p.o25>0 ? (p.occ-p.o25)*100 : null;
+      const dAdr = p.a25>0 ? p.adr/p.a25-1 : null;
+      const pc   = pa>=1?'ok':pa>=.85?'warn':'al';
+      html2 += `<tr style="cursor:pointer" onclick="openPropDrawer('${p.pid}')"
+        onmouseover="this.style.background='var(--gray-l)'" onmouseout="this.style.background=''">
+        <td><strong>${p.n}</strong></td>
+        <td><span class="rbg reg-${p.r}" style="font-size:9px">${RF[p.r]}</span></td>
+        <td><span class="rbg" style="font-size:9px;background:${p.t==='NUEVA'?'#E0F2FE':'#F0F0EF'};color:${p.t==='NUEVA'?'#0369A1':'#666'}">${p.t}</span></td>
+        <td class="mono" style="color:var(--ok)">${usd(p.rev)}</td>
+        <td class="mono nd">${p.ly>0?usd(p.ly):'—'}</td>
+        <td class="mono nd">${usd(p.pp)}</td>
+        <td class="mono ${pc}">${pf(pa)}</td>
+        <td class="mono ${vr!=null&&vr>=0?'g':'r'}">${vr!=null?pf(vr,true):'—'}</td>
+        <td class="mono">${pf(p.occ)}</td>
+        <td class="mono nd">${p.o25>0?pf(p.o25):'—'}</td>
+        <td class="mono ${dOcc!=null?(dOcc>=-1?'g':'r'):'nd'}">${dOcc!=null?(dOcc>=0?'+':'')+dOcc.toFixed(1)+'pp':'—'}</td>
+        <td class="mono">${usd(p.adr,2)}</td>
+        <td class="mono nd">${p.a25>0?usd(p.a25,2):'—'}</td>
+        <td class="mono ${dAdr!=null&&dAdr>0?'g':'r'}">${dAdr!=null?pf(dAdr,true):'—'}</td>
+        <td class="mono">${p.tnc>0?usd(p.tnc,2):'—'}</td>
+        <td class="mono nd">${p.t25>0?usd(p.t25,2):'—'}</td>
+        <td class="mono ${p.tnc>0&&p.t25>0?(p.tnc>=p.t25?'g':'r'):'nd'}">${p.tnc>0&&p.t25>0?pf(p.tnc/p.t25-1,true):'—'}</td>
+        <td class="mono ${pc}">${pf(pa)}</td>
+      </tr>`;
+    });
+  });
+  tbody.innerHTML = html2;
+}
+
+
+function srtRev(col){
+  const tb=$('rev-tbody');if(!tb)return;
+  const rows=[...tb.querySelectorAll('tr:not(.nsep)')];
+  rows.sort((a,b)=>{
+    const av=parseFloat((a.cells[col]?.textContent||'').replace(/[^0-9.\-]/g,''))||0;
+    const bv=parseFloat((b.cells[col]?.textContent||'').replace(/[^0-9.\-]/g,''))||0;
+    return(av-bv)*_sdir;
+  });
+  _sdir*=-1;rows.forEach(r=>$('rev-tbody').appendChild(r));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPERIENCIA OTA — con gráficos integrados
+// ═══════════════════════════════════════════════════════════════
+function buildExp(){
+  const EDATA=[
+  {pid:'tayrona',n:'Tayrona',r:'co',tot:61,neg:8,pn:0.1311,neu:7,pos:46,n1:4,n2:0,bkt:27,bka:4.35,bkn:0.037,hwt:3,hwa:4.4,hwn:0.0,glt:30,gla:4.23},
+  {pid:'cartagena',n:'Cartagena C.',r:'co',tot:65,neg:11,pn:0.1692,neu:6,pos:48,n1:2,n2:0,bkt:27,bka:3.76,bkn:0.2593,hwt:25,hwa:4.49,hwn:0.08,glt:5,gla:2.8},
+  {pid:'cali',n:'Cali',r:'co',tot:13,neg:2,pn:0.1538,neu:0,pos:11,n1:0,n2:0,bkt:2,bka:5.0,bkn:0.0,hwt:6,hwa:4.87,hwn:0.0,glt:5,gla:3.2},
+  {pid:'sanandres',n:'San Andrés',r:'co',tot:36,neg:4,pn:0.1111,neu:3,pos:29,n1:0,n2:1,bkt:31,bka:4.16,bkn:0.129,hwt:1,hwa:4.9,hwn:0.0,glt:2,gla:5.0},
+  {pid:'santamarta',n:'Santa Marta',r:'co',tot:50,neg:3,pn:0.06,neu:4,pos:43,n1:0,n2:0,bkt:26,bka:4.65,bkn:0.0385,hwt:15,hwa:4.54,hwn:0.0667,glt:6,gla:4.0},
+  {pid:'bogota',n:'Bogotá',r:'co',tot:54,neg:3,pn:0.0556,neu:7,pos:44,n1:0,n2:0,bkt:35,bka:4.23,bkn:0.0571,hwt:8,hwa:4.81,hwn:0.0,glt:6,gla:4.33},
+  {pid:'guatape',n:'Guatapé',r:'co',tot:40,neg:2,pn:0.05,neu:4,pos:34,n1:0,n2:0,bkt:23,bka:4.35,bkn:0.087,hwt:2,hwa:5.0,hwn:0.0,glt:15,gla:4.87},
+  {pid:'getsemani',n:'Getsemaní',r:'co',tot:85,neg:3,pn:0.0353,neu:5,pos:77,n1:0,n2:1,bkt:38,bka:4.26,bkn:0.0526,hwt:4,hwa:4.97,hwn:0.0,glt:41,gla:4.76},
+  {pid:'medellin',n:'Medellín',r:'co',tot:45,neg:0,pn:0,neu:1,pos:44,n1:0,n2:0,bkt:25,bka:4.8,bkn:0.0,hwt:16,hwa:4.76,hwn:0.0,glt:3,gla:4.67},
+  {pid:'salento',n:'Salento',r:'co',tot:93,neg:0,pn:0,neu:3,pos:90,n1:0,n2:0,bkt:54,bka:4.81,bkn:0.0,hwt:32,hwa:4.91,hwn:0.0,glt:5,gla:4.8},
+  {pid:'miami',n:'Miami',r:'mi',tot:97,neg:15,pn:0.1546,neu:11,pos:71,n1:1,n2:0,bkt:56,bka:3.88,bkn:0.1607,hwt:5,hwa:4.24,hwn:0.0,glt:26,gla:4.58},
+  {pid:'cascoviejo',n:'Casco Viejo',r:'mx',tot:115,neg:19,pn:0.1652,neu:13,pos:83,n1:2,n2:1,bkt:64,bka:3.8,bkn:0.1875,hwt:23,hwa:4.43,hwn:0.0435,glt:24,gla:4.29},
+  {pid:'cdmx',n:'CDMX',r:'mx',tot:66,neg:6,pn:0.0909,neu:9,pos:51,n1:1,n2:0,bkt:44,bka:4.31,bkn:0.0455,hwt:10,hwa:4.17,hwn:0.2,glt:10,gla:4.3},
+  {pid:'oaxaca',n:'Oaxaca',r:'mx',tot:37,neg:2,pn:0.0541,neu:3,pos:32,n1:1,n2:0,bkt:18,bka:4.28,bkn:0.0556,hwt:6,hwa:4.85,hwn:0.0,glt:12,gla:4.5},
+  {pid:'sayulita',n:'Sayulita',r:'mx',tot:24,neg:4,pn:0.1667,neu:0,pos:20,n1:0,n2:0,bkt:17,bka:4.03,bkn:0.2353,hwt:3,hwa:4.6,hwn:0.0,glt:2,gla:5.0},
+  {pid:'lafortuna',n:'La Fortuna',r:'mx',tot:60,neg:2,pn:0.0333,neu:3,pos:55,n1:0,n2:0,bkt:45,bka:4.44,bkn:0.0444,hwt:11,hwa:4.84,hwn:0.0,glt:4,gla:5.0},
+  {pid:'sanjose',n:'San José',r:'mx',tot:51,neg:0,pn:0,neu:3,pos:48,n1:0,n2:0,bkt:29,bka:4.6,bkn:0.0,hwt:13,hwa:4.83,hwn:0.0,glt:7,gla:5.0},
+  {pid:'bacalar',n:'Bacalar',r:'mx',tot:22,neg:0,pn:0,neu:4,pos:18,n1:0,n2:0,bkt:11,bka:4.14,bkn:0.0,hwt:6,hwa:4.95,hwn:0.0,glt:5,gla:4.6},
+  {pid:'puertoesc',n:'Pto.Escondido',r:'mx',tot:28,neg:0,pn:0,neu:2,pos:26,n1:0,n2:0,bkt:14,bka:4.54,bkn:0.0,hwt:7,hwa:4.83,hwn:0.0,glt:4,gla:4.5},
+  {pid:'montevideo',n:'Montevideo',r:'pe',tot:29,neg:3,pn:0.1034,neu:4,pos:22,n1:1,n2:0,bkt:0,bka:0,bkn:0,hwt:0,hwa:0,hwn:0,glt:0,gla:0},
+  {pid:'bsas',n:'Buenos Aires',r:'pe',tot:72,neg:7,pn:0.0972,neu:14,pos:51,n1:1,n2:0,bkt:43,bka:3.95,bkn:0.093,hwt:8,hwa:4.42,hwn:0.0,glt:21,gla:4.38},
+  {pid:'paracas',n:'Paracas',r:'pe',tot:40,neg:3,pn:0.075,neu:3,pos:34,n1:0,n2:0,bkt:33,bka:4.29,bkn:0.0606,hwt:2,hwa:4.75,hwn:0.0,glt:4,gla:4.0},
+  {pid:'cusco',n:'Cusco',r:'pe',tot:87,neg:2,pn:0.023,neu:1,pos:84,n1:0,n2:0,bkt:28,bka:4.66,bkn:0.0357,hwt:26,hwa:4.97,hwn:0.0,glt:31,gla:4.84},
+  {pid:'colonia',n:'Colonia',r:'pe',tot:45,neg:1,pn:0.0222,neu:8,pos:36,n1:0,n2:0,bkt:0,bka:0,bkn:0,hwt:0,hwa:0,hwn:0,glt:0,gla:0},
+  {pid:'barranco',n:'Barranco',r:'pe',tot:98,neg:2,pn:0.0204,neu:6,pos:90,n1:0,n2:1,bkt:29,bka:4.4,bkn:0.0345,hwt:15,hwa:4.69,hwn:0.0,glt:38,gla:4.89},
+  {pid:'huacachina',n:'Huacachina',r:'pe',tot:53,neg:0,pn:0,neu:3,pos:50,n1:0,n2:0,bkt:20,bka:4.62,bkn:0.0,hwt:8,hwa:4.82,hwn:0.0,glt:19,gla:4.74},
+  {pid:'arequipa',n:'Arequipa',r:'pe',tot:40,neg:0,pn:0,neu:0,pos:40,n1:0,n2:0,bkt:15,bka:4.7,bkn:0.0,hwt:3,hwa:4.9,hwn:0.0,glt:22,gla:4.86},
+  {pid:'quito',n:'Quito',r:'pe',tot:0,neg:0,pn:0,neu:0,pos:0,n1:0,n2:0,bkt:0,bka:0,bkn:0,hwt:0,hwa:0,hwn:0,glt:0,gla:0},
+  {pid:'posada',n:'Posada B&B',r:'pe',tot:0,neg:0,pn:0,neu:0,pos:0,n1:0,n2:0,bkt:0,bka:0,bkn:0,hwt:0,hwa:0,hwn:0,glt:0,gla:0}
+];
+
+  const filt = CReg==='all' ? EDATA : EDATA.filter(p=>p.r===CReg);
+  const srt  = [...filt].sort((a,b)=>b.pn-a.pn);
+
+  // ── N1 Cards ─────────────────────────────────────────────────
+  const n1ps = filt.filter(p=>p.n1>0).sort((a,b)=>b.n1-a.n1);
+  $('exp-n1').innerHTML = n1ps.length ? n1ps.map(p=>`
+    <div style="padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="openPropDrawer('${p.pid}')">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+        <strong style="font-size:12px">${p.n}</strong>
+        <span class="rbg reg-${p.r}" style="font-size:9px">${RF[p.r]} ${RN[p.r]}</span>
+        <span style="background:var(--alert);color:#fff;font-size:9px;font-weight:700;padding:1px 7px;border-radius:10px">${p.n1} N1</span>
+        <span style="font-size:10px;color:var(--alert);font-weight:700">Acción requerida</span>
+      </div>
+      <div style="font-size:10px;color:var(--gray)">
+        BK ${p.bka>0?p.bka+'★':'—'} · HW ${p.hwa>0?p.hwa+'★':'—'} · ${(p.pn*100).toFixed(1)}% negativos
+      </div>
+    </div>`).join('')
+    : '<div style="font-size:11px;color:var(--ok);padding:8px 0">✅ Sin alertas N1 activas en este período</div>';
+
+  // ── Main Trazabilidad table ───────────────────────────────────
+  // Build region groups
+  const regOrder = CReg==='all' ? ['co','mi','mx','pe'] : [CReg];
+  const regInfo  = {co:{label:'co Colombia',color:'var(--co)'},mi:{label:'us Miami',color:'var(--mi)'},
+                    mx:{label:'mx Méx & CA',color:'var(--mx)'},pe:{label:'pe Perú/Sur',color:'var(--pe)'}};
+
+  let rows = '';
+  regOrder.forEach(reg=>{
+    const rps = srt.filter(p=>p.r===reg);
+    if(!rps.length) return;
+    const rtot=rps.reduce((s,p)=>s+p.tot,0);
+    const rneg=rps.reduce((s,p)=>s+p.neg,0);
+    const rn1 =rps.reduce((s,p)=>s+p.n1,0);
+    const avgBka=rps.filter(p=>p.bka>0).reduce((s,p)=>s+p.bka,0)/Math.max(1,rps.filter(p=>p.bka>0).length);
+    const avgHwa=rps.filter(p=>p.hwa>0).reduce((s,p)=>s+p.hwa,0)/Math.max(1,rps.filter(p=>p.hwa>0).length);
+    rows += `<tr style="background:var(--gray-l)">
+      <td colspan="12" style="font-size:10px;font-weight:800;color:${regInfo[reg].color};padding:6px 14px">
+        ${regInfo[reg].label} · ${rps.length} props · ${rtot} reviews · BK ${avgBka.toFixed(2)}★ (${(rneg/Math.max(rtot,1)*100).toFixed(1)}% neg) · HW ${avgHwa.toFixed(2)}★
+        ${rn1>0?`<span style="color:var(--alert)">🚨 ${rn1} N1 CRÍTICOS · Sin respuestas</span>`:''}
+      </td></tr>`;
+    rps.forEach(p=>{
+      const pc=p.pn>.12?'r':p.pn>.06?'a':'g';
+      const ins = PROPS.find(x=>x.pid===p.pid)?.ins||'';
+      rows += `<tr style="cursor:pointer" onclick="openPropDrawer('${p.pid}')"
+        onmouseover="this.style.background='var(--gray-l)'" onmouseout="this.style.background=''">
+        <td><strong>${p.n}</strong></td>
+        <td class="nd">${p.tot||'—'}</td>
+        <td class="${pc}">${p.neg||'—'}</td>
+        <td class="${pc}">${p.pn>0?(p.pn*100).toFixed(1)+'%':'—'}</td>
+        <td class="nd">${p.neu||'—'}</td>
+        <td>${p.n1>0?`<span style="background:var(--alert);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px">${p.n1}</span>`:'—'}</td>
+        <td>${p.n2>0?`<span style="background:var(--warn);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px">${p.n2}</span>`:'—'}</td>
+        <td style="color:${p.bka>=4.5?'var(--ok)':p.bka>=4?'var(--warn)':'var(--alert)'}">${p.bka>0?p.bka+'★':'—'}</td>
+        <td class="${p.bkn>.12?'r':p.bkn>.06?'a':'g'}">${p.bkn>0?(p.bkn*100).toFixed(1)+'%':'—'}</td>
+        <td style="color:${p.hwa>=4.5?'var(--ok)':p.hwa>=4?'var(--warn)':'var(--alert)'}">${p.hwa>0?p.hwa+'★':'—'}</td>
+        <td class="${p.hwn>.12?'r':p.hwn>.06?'a':'g'}">${p.hwn>0?(p.hwn*100).toFixed(1)+'%':'—'}</td>
+        <td style="font-size:9px;color:var(--gray);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ins}</td>
+      </tr>`;
+    });
+  });
+  $('exp-tbody').innerHTML = rows;
+
+  // ── Neg% bar chart ───────────────────────────────────────────
+  const negD = [...srt].filter(p=>p.tot>0).sort((a,b)=>b.pn-a.pn).slice(0,15);
+  const cb2 = $('c-exp-neg'); if(!cb2) return;
+  dc('c-exp-neg');
+  CI['c-exp-neg'] = new Chart(cb2,{type:'bar',
+    data:{labels:negD.map(p=>p.n+(p.n1>0?' ('+p.n1+'N1)':'')),
+      datasets:[{label:'% Negativos',
+        data:negD.map(p=>+(p.pn*100).toFixed(1)),
+        backgroundColor:negD.map(p=>p.pn>.12?'#C0392BBB':p.pn>.08?'#D97706BB':'#1A9E6EBB'),
+        borderColor:negD.map(p=>p.pn>.12?'#C0392B':p.pn>.08?'#D97706':'#1A9E6E'),
+        borderWidth:1.5,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      onClick:(e,el)=>{if(el.length){const p=negD[el[0].index];if(p)openPropDrawer(p.pid);}},
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>c.parsed.x.toFixed(1)+'% negativos'}}},
+      scales:{x:{min:0,max:28,ticks:{callback:v=>v+'%'},grid:{color:GC}},
+              y:{ticks:{font:{size:10}},grid:{display:false}}}}});
+}
+
+function buildRevinate(){
+  const ps=CProp?PROPS.filter(p=>p.pid===CProp&&p.ov!=null):(CReg==='all'?PROPS:PROPS.filter(p=>p.r===CReg)).filter(p=>p.ov!=null);
+  const _revCols=[
+    (a,b)=>a.n.localeCompare(b.n),
+    null,
+    (a,b)=>(b.ov||0)-(a.ov||0),
+    (a,b)=>(b.fd||0)-(a.fd||0),
+    (a,b)=>(b.es||0)-(a.es||0),
+    (a,b)=>(b.li||0)-(a.li||0),
+    (a,b)=>(b.fnb||0)-(a.fnb||0),
+    (a,b)=>(b.lrr||0)-(a.lrr||0),
+    (a,b)=>(CONV_RATIO[b.pid]||0)-(CONV_RATIO[a.pid]||0),
+  ];
+  const _sf=_revCols[_revSortCol]||_revCols[2];
+  const srt=[...ps].sort((a,b)=>_revSortAsc?-_sf(a,b):_sf(a,b));
+  let lastR='';
+  const sc=(v,k)=>v==null?'<span class="nd">—</span>':`<span style="font-weight:700;color:${v>=k?'var(--ok)':v>=k-8?'var(--warn)':'var(--alert)'}">${v.toFixed(1)}</span>`;
+  $('rev-tbl').innerHTML=srt.map(p=>{
+    let sep='';
+    if(p.r!==lastR&&!CProp){lastR=p.r;sep=`<tr class="nsep"><td colspan="10" style="padding:5px 10px;color:${RC[p.r]}">${RF[p.r]} ${REG[p.r].l}</td></tr>`;}
+    const st=p.ov>=87?'<span class="g">✅ OK</span>':p.ov>=79?'<span class="a">🟡 Riesgo</span>':'<span class="r">🔴 Crítico</span>';
+    return sep+`<tr onclick="openPropDrawer('${p.pid}')" style="cursor:pointer"><td><strong>${p.n}</strong></td><td><span class="rbg reg-${p.r}">${RF[p.r]}</span></td><td>${sc(p.ov,87)}</td><td>${sc(p.fd,90)}</td><td>${sc(p.es,85)}</td><td>${sc(p.li,87)}</td><td>${sc(p.fnb,88)}</td><td class="nd">${p.lrr||'—'}</td><td class="nd">${p.lrr&&p.lrg?pf(p.lrr/p.lrg):'—'}</td><td>${st}</td></tr>`;
+  }).join('');
+
+  // Radar integrado
+  dc('c-rev-radar');
+  const cr=$('c-rev-radar');
+  if(cr){
+    CI['c-rev-radar']=new Chart(cr,{type:'radar',
+      data:{labels:['Overall','Front Desk','Social.','Limpieza','F&B'],datasets:[
+        {label:'Colombia',data:[82.7,90.6,88.9,86.4,89.3],borderColor:'#2563EB',backgroundColor:'#2563EB11',pointBackgroundColor:'#2563EB',borderWidth:2},
+        {label:'Miami',   data:[71.1,83.1,73.2,62.5,79.3],borderColor:'#7C3AED',backgroundColor:'#7C3AED11',pointBackgroundColor:'#7C3AED',borderWidth:2},
+        {label:'Méx & CA',data:[85.4,92.7,84.7,85.5,87.0],borderColor:'#059669',backgroundColor:'#05966911',pointBackgroundColor:'#059669',borderWidth:2},
+        {label:'Perú/Sur',data:[90.3,93.2,87.1,93.4,88.2],borderColor:'#D97706',backgroundColor:'#D9770611',pointBackgroundColor:'#D97706',borderWidth:2},
+        {label:'KPI Meta',data:[87,90,85,87,88],borderColor:'rgba(0,0,0,.15)',backgroundColor:'rgba(0,0,0,.02)',borderDash:[4,4],borderWidth:1,pointRadius:2}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}},tooltip:{...TIP}},
+        scales:{r:{min:55,max:100,ticks:{font:{size:9},stepSize:10,backdropColor:'transparent'},grid:{color:'rgba(0,0,0,.08)'},pointLabels:{font:{size:10}}}}}});
+  }
+
+  // Overall Exp bars integrado
+  dc('c-rev-ov');
+  const cov2=$('c-rev-ov');
+  if(cov2){
+    const ovD=[...ps].sort((a,b)=>b.ov-a.ov);
+    CI['c-rev-ov']=new Chart(cov2,{type:'bar',
+      data:{labels:ovD.map(p=>p.n),datasets:[{label:'Overall Exp.',data:ovD.map(p=>p.ov),
+        backgroundColor:ovD.map(p=>p.ov>=87?'#1A9E6EBB':p.ov>=79?'#D97706BB':'#C0392BBB'),
+        borderColor:ovD.map(p=>p.ov>=87?'#1A9E6E':p.ov>=79?'#D97706':'#C0392B'),borderWidth:1.5,borderRadius:4}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+        onClick:(e,el)=>{if(el.length){const p=ovD[el[0].index];if(p)openPropDrawer(p.pid);}},
+        plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>c.parsed.x.toFixed(1)+'/100'}}},
+        scales:{x:{min:55,max:100,grid:{color:GC}},y:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MAPA DE RED — Cuadrantes estratégicos
+// ═══════════════════════════════════════════════════════════════
+function buildMapa(){
+  const allps = CReg==='all' ? PROPS : PROPS.filter(p=>p.r===CReg);
+  const qs={tp:[],ow:[],of:[],br:[]};
+  allps.forEach(p=>{const q=qclass(p);if(qs[q])qs[q].push(p);});
+
+  // ── Summary counts ──────────────────────────────────────────
+  const sm=$('mapa-summary');
+  if(sm){
+    const qcfg=[
+      {q:'tp',label:'⭐ Top Performer',desc:'Pace >100% + exp OK',bg:'#E8F5F0',bd:'#A8D8C0',cl:'#1A6E4E'},
+      {q:'ow',label:'👁 Watch Exp.',    desc:'Revenue OK + exp riesgo',bg:'#FEF3E2',bd:'#E8C880',cl:'#92600A'},
+      {q:'of',label:'📈 Op. Revenue',   desc:'Exp OK + pace bajo',bg:'#FDE8E0',bd:'#F0A880',cl:'#C04820'},
+      {q:'br',label:'🔴 Brand Risk',    desc:'Pace bajo + exp crítica',bg:'#FDECEA',bd:'#E8A0A0',cl:'#9A2020'},
+    ];
+    sm.innerHTML=qcfg.map(c=>`
+      <div style="background:${c.bg};border:1.5px solid ${c.bd};border-radius:10px;padding:12px 16px;text-align:center;cursor:pointer"
+           onclick="document.getElementById('mapa-q-${c.q}').scrollIntoView({behavior:'smooth'})">
+        <div style="font-size:30px;font-weight:900;color:#111">${qs[c.q].length}</div>
+        <div style="font-size:11px;font-weight:800;color:${c.cl};margin-top:2px">${c.label}</div>
+        <div style="font-size:9px;color:#888;margin-top:1px">${c.desc}</div>
+      </div>`).join('');
+  }
+
+  // ── Visual ranking table per quadrant ───────────────────────
+  const qd=$('mapa-qdetail');
+  if(!qd) return;
+
+  const qcfg2=[
+    {q:'tp',label:'⭐ Top Performer',bg:'#E8F5F0',bd:'#1A9E6E',cl:'#1A6E4E',barCol:'#1A9E6E'},
+    {q:'ow',label:'👁 Watch Experiencia',bg:'#FEF3E2',bd:'#D97706',cl:'#92600A',barCol:'#D97706'},
+    {q:'of',label:'📈 Oportunidad Revenue',bg:'#FDE8E0',bd:'#F04B24',cl:'#C04820',barCol:'#F04B24'},
+    {q:'br',label:'🔴 Brand Risk',bg:'#FDECEA',bd:'#C0392B',cl:'#9A2020',barCol:'#C0392B'},
+  ];
+
+  qd.innerHTML = qcfg2.map(c=>{
+    const list = qs[c.q].sort((a,b)=>pace(b)-pace(a));
+    return `
+    <div id="mapa-q-${c.q}" style="background:#fff;border-radius:10px;border:1.5px solid var(--bd);overflow:hidden;margin-bottom:4px">
+      <!-- Header -->
+      <div style="padding:10px 16px;background:${c.bg};border-bottom:1.5px solid ${c.bd};display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <span style="font-size:12px;font-weight:800;color:${c.cl}">${c.label}</span>
+          <span style="font-size:10px;color:#888;margin-left:8px">${list.length} propiedades</span>
+        </div>
+        <span style="font-size:10px;color:#888">PACE · OCC · ADR · SAT</span>
+      </div>
+      <!-- Column headers -->
+      <div style="display:grid;grid-template-columns:160px 1fr 70px 70px 70px 60px;gap:0;padding:6px 14px;background:#fafaf9;border-bottom:1px solid var(--bd);font-size:9px;font-weight:700;letter-spacing:.5px;color:#888;text-transform:uppercase">
+        <div>Propiedad</div><div>Pace vs meta 100%</div><div style="text-align:right">Pace</div><div style="text-align:right">OCC</div><div style="text-align:right">ADR</div><div style="text-align:right">Rev/Sat</div>
+      </div>
+      ${list.length===0
+        ? '<div style="padding:12px 16px;font-size:11px;color:#aaa">Sin propiedades en este cuadrante</div>'
+        : list.map(p=>{
+          const pa=pace(p);
+          const pc_col=pa>=1?'#1A9E6E':pa>=.85?'#D97706':'#C0392B';
+          const bar_w=Math.min(pa*50,100); // 50% bar = 100% pace (scale so 200%=100% bar)
+          const satObj=getSat(p); const sat=satObj?satObj.v:null; const satSrc=satObj?satObj.src:null;
+          const sat_col=sat!=null?(sat>=87?'#1A9E6E':sat>=79?'#D97706':'#C0392B'):'#94A3B8';
+          return `
+          <div onclick="openPropDrawer('${p.pid}')"
+            style="display:grid;grid-template-columns:160px 1fr 70px 70px 70px 60px;gap:0;padding:8px 14px;border-bottom:1px solid var(--gray-l);cursor:pointer;align-items:center;transition:background .12s"
+            onmouseover="this.style.background='#f7f6f4'" onmouseout="this.style.background='transparent'">
+            <!-- Name + badges -->
+            <div style="display:flex;align-items:center;gap:5px;overflow:hidden">
+              <span style="font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.n}</span>
+              <span class="rbg reg-${p.r}" style="font-size:8px;flex-shrink:0">${RF[p.r]}</span>
+              ${p.n1>0?`<span style="background:#EF4444;color:#fff;font-size:8px;font-weight:700;padding:1px 4px;border-radius:6px;flex-shrink:0">${p.n1}🚨</span>`:''}
+            </div>
+            <!-- Pace bar -->
+            <div style="padding:0 10px">
+              <div style="height:8px;background:#f0f0ef;border-radius:4px;overflow:hidden;position:relative">
+                <div style="height:100%;background:${pc_col};width:${bar_w}%;border-radius:4px;transition:width .3s"></div>
+                <div style="position:absolute;top:0;left:50%;width:1.5px;height:100%;background:rgba(0,0,0,.15)"></div>
+              </div>
+            </div>
+            <!-- Pace % -->
+            <div style="text-align:right;font-size:12px;font-weight:800;color:${pc_col}">${(pa*100).toFixed(0)}%</div>
+            <!-- OCC -->
+            <div style="text-align:right;font-size:11px;color:#555">${pf(p.occ)}</div>
+            <!-- ADR -->
+            <div style="text-align:right;font-size:11px;color:#555">${usd(p.adr,0)}</div>
+            <!-- Satisfaction -->
+            <div style="text-align:right;font-size:11px;font-weight:700;color:${sat_col}">${sat!=null?sat+'/100'+(satSrc&&satSrc!=='Revinate'?'*':''):'—'}</div>
+          </div>`;
+        }).join('')}
+    </div>`;
+  }).join('');
+
+  // ── Scatter below (smaller, for reference) ──────────────────
+  const ctn=$('c-mapa-scatter');
+  if(!ctn) return;
+  dc('c-mapa-scatter');
+
+  const RC={co:'#2563EB',mi:'#8B5CF6',mx:'#059669',pe:'#D97706'};
+  // Satisfaction score: Revinate /100 preferred; OTA proxy as fallback
+  // BK/HW are 1-5 scale in Revinate export → ×20 to get /100
+  // (Revinate normalizes BK/HW to 1-5 for cross-canal comparability)
+  function getSat(p){
+    if(p.ov!=null) return {v:p.ov, src:'Revinate'};
+    const bk=p.bka>0?p.bka*20:null;
+    const hw=p.hwa>0?p.hwa*20:null;
+    if(bk&&hw) return {v:+(((bk+hw)/2).toFixed(1)), src:'BK+HW proxy'};
+    if(bk) return {v:+bk.toFixed(1), src:'BK proxy'};
+    if(hw) return {v:+hw.toFixed(1), src:'HW proxy'};
+    return null;
+  }
+
+  const datasets=['co','mi','mx','pe'].map(reg=>({
+    label:{co:'Colombia',mi:'Miami',mx:'Méx & CA',pe:'Perú/Sur'}[reg],
+    data:allps.filter(p=>p.r===reg).map(p=>{
+      const sat=getSat(p); if(!sat) return null;
+      const h=p.pid.split('').reduce((a,c)=>((a<<5)-a+c.charCodeAt(0))|0,0);
+      // More jitter in crowded 85-115% zone
+      const px=pace(p)*100;
+      const crowd = (px>=82&&px<=118) ? 2.2 : 1.0;
+      const jx=((h%17)/17)*4*crowd-2*crowd;
+      const jy=(((h>>4)%13)/13)*4*crowd-2*crowd;
+      const jy_adj = sat.v < 65 ? Math.abs(jy)+2.5 : jy;
+      // We'll clamp after axis calculation — store raw for now
+      return{x:+(pace(p)*100+jx).toFixed(1), y:+(sat.v+jy_adj).toFixed(1),
+             xR:+(pace(p)*100).toFixed(0), yR:sat.v,
+             label:p.n, pid:p.pid, n1:p.n1, src:sat.src,
+             proxy:p.ov==null};
+    }).filter(Boolean),
+    backgroundColor:RC[reg]+'99',borderColor:RC[reg],
+    pointRadius:7,pointHoverRadius:12,borderWidth:1.5,
+  }));
+
+  const labelPlugin={id:'sl',afterDatasetsDraw(chart){
+    const ctx=chart.ctx;
+    chart.data.datasets.forEach((ds,di)=>{
+      chart.getDatasetMeta(di).data.forEach((pt,pi)=>{
+        const r=ds.data[pi];if(!r?.label)return;
+        const{x,y}=pt.getProps(['x','y'],true);
+        ctx.save();ctx.font='600 9px DM Sans,sans-serif';
+        ctx.fillStyle='#333';ctx.textAlign='center';ctx.textBaseline='bottom';
+        ctx.shadowColor='#fff';ctx.shadowBlur=3;
+        ctx.strokeStyle='#fff';ctx.lineWidth=2.5;
+        const lbl=r.label+(r.proxy?'*':'')+(r.n1>0?' 🚨':''); ctx.strokeText(lbl,x,y-11); ctx.shadowBlur=0; ctx.fillText(lbl,x,y-11);
+        ctx.restore();
+      });
+    });
+  }};
+
+  // ── Dynamic axis range based on actual data ──────────────
+  const _allX=[], _allY=[];
+  datasets.forEach(ds=>ds.data.forEach(d=>{_allX.push(d.x);_allY.push(d.y);}));
+  const _xRaw=_allX.filter(v=>isFinite(v));
+  const _yRaw=_allY.filter(v=>isFinite(v));
+  const _xDataMin=Math.min(..._xRaw), _xDataMax=Math.max(..._xRaw);
+  const _yDataMin=Math.min(..._yRaw), _yDataMax=Math.max(..._yRaw);
+  const _xPad=Math.max((_xDataMax-_xDataMin)*0.12, 8); // 12% padding each side
+  const _yPad=Math.max((_yDataMax-_yDataMin)*0.12, 5);
+  const _xMin=Math.floor((_xDataMin-_xPad)/5)*5;   // round to nearest 5
+  const _xMax=Math.ceil ((_xDataMax+_xPad)/5)*5;
+  const _yMin=Math.floor((_yDataMin-_yPad)/5)*5;
+  const _yMax=Math.ceil ((_yDataMax+_yPad)/5)*5;
+
+  CI['c-mapa-scatter']=new Chart(ctn,{type:'scatter',plugins:[labelPlugin],data:{datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      layout:{padding:{top:30,right:20,bottom:85,left:10}},
+      onClick:(e,els)=>{if(els.length){const r=els[0].element.$context.raw;if(r?.pid)openPropDrawer(r.pid);}},
+      plugins:{
+        legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:12,filter:i=>i.text!=='Sin dato Revinate'}},
+        tooltip:{...TIP,callbacks:{label:c=>{const d=c.raw;const src=d.src||'Revinate'; return ` ${d.label}  ·  Pace ${d.xR||d.x.toFixed(0)}%  ·  ${d.yR||d.y}/100 (${src})${d.n1>0?' 🚨':''}`;}}}
+      },
+      scales:{
+        x:{title:{display:true,text:'Ritmo de ventas (Pace %)',font:{size:10},color:'#666'},
+           ticks:{callback:v=>v+'%',font:{size:9}},grid:{color:'rgba(0,0,0,.04)'},min:40,max:200},
+        y:{title:{display:true,text:'Satisfacción Revinate /100',font:{size:10},color:'#666'},
+           ticks:{font:{size:9}},grid:{color:'rgba(0,0,0,.04)'},min:55,max:105}
+      }
+    }
+  });
+}
+
+function buildLoyalty(){
+  const rl=CProp?LOY.filter(l=>l.pid===CProp):(CReg==='all'?LOY:LOY.filter(l=>{const p=PROPS.find(pp=>pp.pid===l.pid);return p&&p.r===CReg;}));
+  const srt=[...rl].sort((a,b)=>b.pct-a.pct);
+  $('loy-rank').innerHTML=`<div style="margin-bottom:12px">
+    <div style="font-size:10px;font-weight:700;color:var(--ok);text-transform:uppercase;margin-bottom:6px">🏆 Top 5</div>
+    ${srt.slice(0,5).map(l=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="openPropDrawer('${l.pid}')"><strong style="font-size:12px">${l.n}</strong><div><span style="font-size:14px;font-weight:800;color:${l.pct>=1?'var(--ok)':'var(--warn)'}">${pf(l.pct)}</span> <span class="nd" style="font-size:10px">${l.r} af. / ${l.ci} ci · <span style="color:var(--purple);font-weight:700">${(l.r/l.ci*100).toFixed(1)}% captura</span></span></div></div>`).join('')}
+  </div><div>
+    <div style="font-size:10px;font-weight:700;color:var(--alert);text-transform:uppercase;margin-bottom:6px">⚠ Bottom 5</div>
+    ${[...srt].reverse().slice(0,5).map(l=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="openPropDrawer('${l.pid}')"><span style="font-size:12px">${l.n}</span><div><span style="font-size:14px;font-weight:800;color:${l.pct===0?'var(--alert)':'var(--warn)'}">${pf(l.pct)}</span> <span class="nd" style="font-size:10px">${l.r} af. / ${l.ci} ci · <span style="color:var(--purple);font-weight:700">${(l.r/l.ci*100).toFixed(1)}% captura</span></span></div></div>`).join('')}
+  </div>`;
+
+  // Gráfico integrado
+  dc('c-loy-bars');
+  const cl=$('c-loy-bars');
+  if(cl){
+    CI['c-loy-bars']=new Chart(cl,{type:'bar',
+      data:{labels:srt.map(l=>l.n),datasets:[{label:'% del Goal',
+        data:srt.map(l=>+(l.pct*100).toFixed(1)),
+        backgroundColor:srt.map(l=>l.pct>=1?'#1A9E6EBB':l.pct>=.4?'#D97706BB':l.pct>0?'#C0392BBB':'#ddd'),
+        borderColor:srt.map(l=>l.pct>=1?'#1A9E6E':l.pct>=.4?'#D97706':l.pct>0?'#C0392B':'#ccc'),borderWidth:1.5,borderRadius:4}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+        onClick:(e,el)=>{if(el.length){const l=srt[el[0].index];if(l)openPropDrawer(l.pid);}},
+        plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>c.parsed.x.toFixed(1)+'% del goal · '+srt[c.dataIndex].r+' af. / '+srt[c.dataIndex].ci+' ci · captura real: '+(srt[c.dataIndex].r/srt[c.dataIndex].ci*100).toFixed(1)+'%'}}},
+        scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:GC}},y:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROPIEDADES — Cards con click para drawer
+// ═══════════════════════════════════════════════════════════════
+function buildProps(){
+  const ps=CProp?PROPS.filter(p=>p.pid===CProp):(CReg==='all'?PROPS:PROPS.filter(p=>p.r===CReg));
+  $('props-grid').innerHTML=ps.map(p=>{
+    const pa=pace(p),vr=p.ly>0?p.rev/p.ly-1:null;
+    const vo=p.o25>0?(p.occ-p.o25)*100:null,va=p.a25>0?p.adr/p.a25-1:null,pc=cp(pa);
+    const qc=qclass(p);
+    const qlbl={tp:'⭐ Top Performer',ow:'👁 Watch',of:'📈 Oportunidad',br:'🔴 Brand Risk'};
+    return `<div class="card" style="border-top:3px solid ${RC[p.r]};cursor:pointer" onclick="openPropDrawer('${p.pid}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <div style="font-size:14px;font-weight:800">${p.n}</div>
+          <div style="font-size:10px;color:var(--gray);margin-top:1px">
+            ${RF[p.r]} <span class="${p.t==='NUEVA'?'tnew':'tlfl'}">${p.t}</span>
+            <span class="qbg ${qc}" style="margin-left:4px">${qlbl[qc]}</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:16px;font-weight:900">${usd(p.rev)}</div>
+          <div style="font-size:13px;font-weight:700;color:${pc}">${pf(pa)} pace</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px">
+        <div class="rc-mini"><div>OCC</div><div style="color:${vo!=null&&vo>=-1?'var(--ok)':'var(--warn)'}">${pf(p.occ)}</div><div style="color:${vo!=null&&vo>=0?'var(--ok)':'var(--alert)'}">${vo!=null?(vo>=0?'+':'')+vo.toFixed(1)+'pp':'—'}</div></div>
+        <div class="rc-mini"><div>ADR</div><div style="color:var(--ok)">${usd(p.adr,0)}</div><div style="color:var(--ok)">${va!=null?pf(va,true):'—'}</div></div>
+        <div class="rc-mini"><div>YoY</div><div style="color:${vr!=null&&vr>=0?'var(--ok)':'var(--alert)'}">${vr!=null?pf(vr,true):'🆕'}</div><div>${p.ly>0?usd(p.ly):'Nueva'}</div></div>
+        <div class="rc-mini" style="${p.ov!=null?'border-top-color:'+cov(p.ov):''}">${p.ov!=null?`<div>Rev.</div><div style="color:${cov(p.ov)}">${p.ov.toFixed(0)}</div><div>/100</div>`:`<div>TNC</div><div style="color:var(--warn)">${p.tnc>0?usd(p.tnc,0):'—'}</div><div>/noche</div>`}</div>
+      </div>
+      ${p.pn>0||p.n1>0?`<div style="font-size:10px;padding:4px 7px;border-radius:4px;background:${p.n1>0?'var(--alert-l)':'var(--warn-l)'};color:${p.n1>0?'var(--alert)':'var(--warn)'}">${p.ins}</div>`:'<div style="font-size:10px;color:var(--ok)">✅ Sin reviews negativos</div>'}
+      <div style="margin-top:6px;height:4px;background:var(--gray-m);border-radius:2px;overflow:hidden">
+        <div style="height:100%;background:${pc};width:${Math.min(pa/2,1)*100}%;border-radius:2px;transition:width .8s"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHARTS — Pestaña dedicada para el directorio
+// ═══════════════════════════════════════════════════════════════
+function buildCharts(){
+  Chart.defaults.color='#585856';
+  Chart.defaults.font.family='DM Sans, system-ui, sans-serif';
+  const RC2={co:'#2563EB',mi:'#7C3AED',mx:'#059669',pe:'#D97706'};
+
+  mk('c-rev-reg',{type:'bar',data:{labels:['Colombia','Miami','Méx & CA','Perú/Sur'],datasets:[
+    {label:'Abr 2026',data:[468992,172726,267021,419170],backgroundColor:['#2563EBBB','#7C3AEDBB','#059669BB','#D97706BB'],borderColor:['#2563EB','#7C3AED','#059669','#D97706'],borderWidth:2,borderRadius:8},
+    {label:'Abr 2025',data:[433208,135367,106302,329290],backgroundColor:'rgba(0,0,0,.04)',borderColor:'rgba(0,0,0,.2)',borderWidth:1.5,borderRadius:8},
+    {label:'Ppto MTD',data:[REG.co.pp*D/DM,REG.mi.pp*D/DM,REG.mx.pp*D/DM,REG.pe.pp*D/DM],type:'line',borderColor:'rgba(240,75,36,.6)',borderDash:[4,3],borderWidth:2,pointRadius:5,pointBackgroundColor:'rgba(240,75,36,.8)',fill:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}},tooltip:{...TIP,callbacks:{label:c=>c.dataset.label+': '+usd(c.parsed.y)}}},
+      scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{callback:v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+(v/1000).toFixed(0)+'K'},grid:{color:GC}}}}});
+
+  mk('c-occ-reg',{type:'bar',data:{labels:['Colombia','Miami','Méx & CA','Perú/Sur'],datasets:[
+    {label:'OCC 2026',data:[67.2,85.6,69.8,78.1],backgroundColor:['#2563EBBB','#7C3AEDBB','#059669BB','#D97706BB'],borderColor:['#2563EB','#7C3AED','#059669','#D97706'],borderWidth:2,borderRadius:8},
+    {label:'OCC 2025',data:[73.1,80.5,65.4,71.7],backgroundColor:'rgba(0,0,0,.04)',borderColor:'rgba(0,0,0,.2)',borderWidth:1.5,borderRadius:8},
+    {label:'OCC Ppto',data:[74.2,87.4,68.0,86.7],type:'line',borderColor:'rgba(0,0,0,.3)',borderDash:[4,3],borderWidth:1.5,pointRadius:4,fill:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}},tooltip:{...TIP,callbacks:{label:c=>c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}}},
+      scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{min:50,max:100,ticks:{callback:v=>v+'%'},grid:{color:GC}}}}});
+
+  // Pace props top+bottom
+  const pD=[...PROPS].map(p=>({n:p.n,r:p.r,v:pace(p)})).sort((a,b)=>b.v-a.v);
+  const pS=[...pD.slice(0,10),...pD.slice(-5)];
+  mk('c-pace-all',{type:'bar',data:{labels:pS.map(p=>p.n),datasets:[{label:'Pace %',data:pS.map(p=>+(p.v*100).toFixed(1)),
+    backgroundColor:pS.map(p=>p.v>=1?'#1A9E6EBB':p.v>=.85?'#D97706BB':'#C0392BBB'),
+    borderColor:pS.map(p=>p.v>=1?'#1A9E6E':p.v>=.85?'#D97706':'#C0392B'),borderWidth:1.5,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      onClick:(e,el)=>{if(el.length){const p=pS[el[0].index];if(p)openPropDrawer(p.pid);}},
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>c.parsed.x.toFixed(1)+'%'}}},
+      scales:{x:{min:0,max:250,ticks:{callback:v=>v+'%'},grid:{color:GC}},y:{ticks:{font:{size:10}},grid:{display:false}}}}});
+
+  // YoY LFL
+  const yD=PROPS.filter(p=>p.ly>0).map(p=>({n:p.n,r:p.r,pid:p.pid,v:p.rev/p.ly-1})).sort((a,b)=>b.v-a.v);
+  mk('c-yoy-all',{type:'bar',data:{labels:yD.map(p=>p.n),datasets:[{label:'Var % vs LY',data:yD.map(p=>+(p.v*100).toFixed(1)),
+    backgroundColor:yD.map(p=>p.v>0?RC2[p.r]+'BB':'#C0392BBB'),
+    borderColor:yD.map(p=>p.v>0?RC2[p.r]:'#C0392B'),borderWidth:1.5,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      onClick:(e,el)=>{if(el.length){const p=yD[el[0].index];if(p)openPropDrawer(p.pid);}},
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>(c.parsed.x>0?'+':'')+c.parsed.x.toFixed(1)+'% vs LY'}}},
+      scales:{x:{ticks:{callback:v=>(v>0?'+':'')+v+'%'},grid:{color:GC}},y:{ticks:{font:{size:10}},grid:{display:false}}}}});
+
+  // ADR 2026 vs 2025
+  mk('c-adr-reg',{type:'bar',data:{labels:['Colombia','Miami','Méx & CA','Perú/Sur'],datasets:[
+    {label:'ADR 2026',data:[26.12,75.90,34.23,23.99],backgroundColor:['#2563EBBB','#7C3AEDBB','#059669BB','#D97706BB'],borderColor:['#2563EB','#7C3AED','#059669','#D97706'],borderWidth:2,borderRadius:8},
+    {label:'ADR 2025',data:[22.84,67.23,23.19,20.89],backgroundColor:'rgba(0,0,0,.04)',borderColor:'rgba(0,0,0,.2)',borderWidth:1.5,borderRadius:8}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}},tooltip:{...TIP,callbacks:{label:c=>c.dataset.label+': '+usd(c.parsed.y,2)}}},
+      scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{callback:v=>usd(v,0)},grid:{color:GC}}}}});
+
+  // Loyalty chart
+  const loyD=[...LOY].sort((a,b)=>b.pct-a.pct);
+  mk('c-loy-all',{type:'bar',data:{labels:loyD.map(l=>l.n),datasets:[{label:'% del Goal',
+    data:loyD.map(l=>+(l.pct*100).toFixed(1)),
+    backgroundColor:loyD.map(l=>l.pct>=1?'#1A9E6EBB':l.pct>=.4?'#D97706BB':l.pct>0?'#C0392BBB':'#ddd'),
+    borderColor:loyD.map(l=>l.pct>=1?'#1A9E6E':l.pct>=.4?'#D97706':l.pct>0?'#C0392B':'#ccc'),borderWidth:1.5,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      onClick:(e,el)=>{if(el.length){const l=loyD[el[0].index];if(l)openPropDrawer(l.pid);}},
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>c.parsed.x.toFixed(1)+'% del goal · '+loyD[c.dataIndex].r+' afiliados'}}},
+      scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:GC}},y:{ticks:{font:{size:10}},grid:{display:false}}}}});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',function(){
+  buildPulse();
+  buildPropList();
+  buildSbKpi();
+  setTimeout(function(){buildCharts();CCharts=true;},600);
+});
+
+
+
+// ═══════════════════════════════════════════════════════════════
+// PULSE EXTRA CHARTS
+// ═══════════════════════════════════════════════════════════════
+function buildPulseExtra(){
+  // Revenue chart
+  const cr=$('c-pulse-rev');
+  if(cr){dc('c-pulse-rev');
+    CI['c-pulse-rev']=new Chart(cr,{type:'bar',
+      data:{labels:['Colombia','Miami','Méx & CA','Perú/Sur'],
+        datasets:[
+          {label:'Rev MTD 2026',data:[468992,172726,267021,419170],backgroundColor:['#2563EBBB','#7C3AEDBB','#059669BB','#D97706BB'],borderColor:['#2563EB','#7C3AED','#059669','#D97706'],borderWidth:2,borderRadius:6},
+          {label:'Rev LY 2025',data:[433208,135367,106302,329290],backgroundColor:'rgba(0,0,0,.06)',borderColor:'rgba(0,0,0,.2)',borderWidth:1.5,borderRadius:6},
+          {label:'Ppto MTD',data:[REG.co.pp*D/DM,REG.mi.pp*D/DM,REG.mx.pp*D/DM,REG.pe.pp*D/DM],type:'line',borderColor:'#F04B24',borderDash:[5,3],borderWidth:2,pointRadius:5,pointBackgroundColor:'#F04B24',fill:false}
+        ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},
+          tooltip:{...TIP,callbacks:{label:c=>c.dataset.label+': '+usd(c.parsed.y)}}},
+        scales:{x:{ticks:{font:{size:11}},grid:{display:false}},
+          y:{ticks:{font:{size:10},callback:v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+(v/1000).toFixed(0)+'K'},grid:{color:GC}}}}});}
+
+  // Scatter OCC vs ADR
+  const cs=$('c-pulse-scat');
+  if(cs){dc('c-pulse-scat');
+    const ps=CReg==='all'?PROPS:PROPS.filter(p=>p.r===CReg);
+    const RC2={co:'#2563EB',mi:'#7C3AED',mx:'#059669',pe:'#D97706'};
+    CI['c-pulse-scat']=new Chart(cs,{type:'scatter',
+      data:{datasets:['co','mi','mx','pe'].map(r=>({
+        label:RN[r],data:ps.filter(p=>p.r===r&&p.occ>0).map(p=>({x:+(p.occ*100).toFixed(1),y:+p.adr.toFixed(2),label:p.n,pid:p.pid})),
+        backgroundColor:RC2[r]+'99',pointRadius:7,pointHoverRadius:11,borderColor:RC2[r],borderWidth:1.5}))},
+      options:{responsive:true,maintainAspectRatio:false,
+        onClick:(e,el)=>{if(el.length){const raw=el[0].element.$context.raw;if(raw&&raw.pid)openPropDrawer(raw.pid);}},
+        plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},
+          tooltip:{...TIP,callbacks:{label:c=>`${c.raw.label}: OCC ${c.parsed.x}% · ADR ${usd(c.parsed.y,2)}`}}},
+        scales:{x:{title:{display:true,text:'OCC %',font:{size:10}},ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:GC}},
+                y:{title:{display:true,text:'ADR USD',font:{size:10}},ticks:{callback:v=>usd(v,0),font:{size:10}},grid:{color:GC}}}}});}
+
+  // A&B chart
+  const ca=$('c-ayb-reg');
+  if(ca){dc('c-ayb-reg');
+    CI['c-ayb-reg']=new Chart(ca,{type:'bar',
+      data:{labels:['Colombia','Perú','C.Rica','México','Argentina','Ecuador','Panamá','Uruguay'],
+        datasets:[
+          {label:'A&B Real 2026 (USD)',data:[177307,163680,17416,36284,8515,4111,2318,2587],backgroundColor:'#1A9E6EBB',borderColor:'#1A9E6E',borderWidth:1.5,borderRadius:5},
+          {label:'A&B Real 2025 (USD)',data:[185307,117045,0,30282,10989,2653,0,2026],backgroundColor:'rgba(0,0,0,.10)',borderColor:'rgba(0,0,0,.25)',borderWidth:1.5,borderRadius:5},
+          {label:'Ppto MTD 2026',data:[241646,149635,25842,39030,8235,5190,3107,2471],type:'line',borderColor:'#F04B24',borderDash:[4,3],borderWidth:2,pointRadius:4,pointBackgroundColor:'#F04B24',fill:false}
+        ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,filter:i=>i.datasetIndex<3}},
+          tooltip:{...TIP,callbacks:{label:c=>{
+            if(c.datasetIndex===3) return null;
+            return c.dataset.label+': $'+Math.round(c.parsed.y).toLocaleString();
+          }}},
+          datalabels:{display:false}
+        },
+        scales:{x:{ticks:{font:{size:10}},grid:{display:false}},
+          y:{ticks:{font:{size:9},callback:v=>'$'+Math.round(v/1000)+'K'},grid:{color:GC}}}
+      }});}
+
+  // Upgrades chart
+  const cu=$('c-upgrades');
+  if(cu){dc('c-upgrades');
+    const ups=[['La Fortuna',446],['Arequipa',313.6],['Bacalar',272.4],['Paracas',154.3],['Medellín',138],['Salento',136.7],['San José',89],['Bs.Aires',81],['CDMX',70.5],['Santa Marta',70.4]];
+    CI['c-upgrades']=new Chart(cu,{type:'bar',
+      data:{labels:ups.map(u=>u[0]),datasets:[{label:'Upgrades USD',data:ups.map(u=>u[1]),
+        backgroundColor:ups.map((_,i)=>i<3?'#1A9E6EBB':i<6?'#D07A10BB':'#F04B24BB'),
+        borderColor:ups.map((_,i)=>i<3?'#1A9E6E':i<6?'#D07A10':'#F04B24'),
+        borderWidth:1.5,borderRadius:5}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>'$'+c.parsed.x.toFixed(0)+' USD'}}},
+        scales:{x:{ticks:{font:{size:9},callback:v=>'$'+v},grid:{color:GC}},
+                y:{ticks:{font:{size:10}},grid:{display:false}}}}});}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ALERTAS TAB
+// ═══════════════════════════════════════════════════════════════
+function buildAlertas(){
+  const al=$('alertas-list');if(!al)return;
+  const n1list=[
+    {p:'Tayrona',r:'co',n:4,tipo:'🚨 Robo/Fraude',src:'Booking.com',sts:'0% respondidos',accion:'Escalación GM + investigación + respuesta BK hoy'},
+    {p:'Casco Viejo',r:'mx',n:2,tipo:'🔊 Ruido/Fiestas',src:'Booking.com',sts:'47% respondidos',accion:'Política horarios + aislamiento acústico'},
+    {p:'Cartagena C.',r:'co',n:2,tipo:'🔧 Infraestructura',src:'Booking.com',sts:'9% respondidos',accion:'Inspección + capacitación Front Desk'},
+    {p:'Miami',r:'mi',n:1,tipo:'🧹 Limpieza',src:'Booking.com',sts:'0% respondidos',accion:'Auditoría inmediata + respuesta pública'},
+    {p:'Buenos Aires',r:'pe',n:1,tipo:'👥 Personal',src:'Booking.com',sts:'sin respuesta',accion:'Activar Revinate + responder N1'},
+    {p:'CDMX',r:'mx',n:1,tipo:'📊 HW negativo',src:'HostelWorld',sts:'0% respondidos',accion:'Revisar contenido en HW'},
+    {p:'Montevideo',r:'pe',n:1,tipo:'🔊 Ruido+Limpieza',src:'Booking.com',sts:'sin respuesta',accion:'Intervención operativa directa'},
+  ];
+  al.innerHTML=n1list.map(x=>`
+    <div class="n1-card">
+      <div class="n1-ticket">N1 · Acción requerida · ${x.src} · ${x.sts}</div>
+      <div class="n1-prop">${x.p} <span class="rbg reg-${x.r}" style="font-size:9px">${RF[x.r]} ${RN[x.r]}</span></div>
+      <div class="n1-tipo">${x.tipo}</div>
+      <div style="margin-top:6px;font-size:11px;color:var(--alert);font-weight:600">→ ${x.accion}</div>
+    </div>`).join('');
+  // N1 chart
+  const c=$('c-n1-reg');if(!c)return;dc('c-n1-reg');
+  CI['c-n1-reg']=new Chart(c,{type:'bar',
+    data:{labels:['Colombia','Miami','Méx & CA','Perú/Sur'],
+      datasets:[{label:'N1',data:[6,1,4,2],
+        backgroundColor:['#2563EBBB','#7C3AEDBB','#059669BB','#D97706BB'],
+        borderColor:['#2563EB','#7C3AED','#059669','#D97706'],borderWidth:2,borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{font:{size:11}},grid:{display:false}},
+              y:{ticks:{stepSize:1,font:{size:10}},grid:{color:GC}}}}});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GEO MAP — Leaflet
+// ═══════════════════════════════════════════════════════════════
+const GEO_PROPS=[
+  ['tayrona','Tayrona',11.34,-73.92,'br',127876,79.5,4],
+  ['medellin','Medellín',6.25,-75.56,'of',88678,91.7,0],
+  ['getsemani','Getsemaní',10.42,-75.55,'tp',56258,105.8,0],
+  ['cartagena','Cartagena',10.40,-75.51,'br',50287,82.8,2],
+  ['sanandres','San Andrés',12.55,-81.72,'of',33696,97.9,0],
+  ['guatape','Guatapé',6.23,-75.16,'of',37686,87.5,0],
+  ['bogota','Bogotá',4.71,-74.07,'br',23116,52.3,0],
+  ['salento','Salento',4.64,-75.57,'of',30274,87.7,0],
+  ['santamarta','Santa Marta',11.24,-74.20,'of',33821,80.9,0],
+  ['cali','Cali',3.43,-76.52,'tp',29571,108.7,0],
+  ['miami','Miami',25.77,-80.19,'ow',156394,103.9,1],
+  ['cascoviejo','Casco Viejo',8.99,-79.53,'ow',84572,138.7,2],
+  ['lafortuna','La Fortuna',10.47,-84.64,'tp',67309,164.4,0],
+  ['sanjose','San José',9.93,-84.08,'of',31231,61.5,0],
+  ['bacalar','Bacalar',18.68,-88.40,'tp',19906,99.2,0],
+  ['cdmx','CDMX',19.43,-99.13,'br',45298,78.3,1],
+  ['oaxaca','Oaxaca',17.07,-96.72,'tp',31256,128.1,1],
+  ['puertoesc','Pto.Escondido',15.86,-97.07,'tp',38201,117.7,0],
+  ['sayulita','Sayulita',20.87,-105.40,'ow',30703,98.4,0],
+  ['barranco','Barranco',-12.15,-77.02,'tp',72205,121.5,0],
+  ['cusco','Cusco',-13.53,-71.97,'of',91176,99.9,0],
+  ['bsas','Bs.Aires',-34.60,-58.38,'ow',46707,113.2,1],
+  ['paracas','Paracas',-13.84,-76.26,'tp',82919,112.4,0],
+  ['huacachina','Huacachina',-14.09,-75.76,'tp',87155,100.1,0],
+  ['arequipa','Arequipa',-16.41,-71.54,'tp',32220,100.0,0],
+  ['quito','Quito',-0.23,-78.51,'of',14327,92.6,0],
+  ['colonia','Colonia',-34.47,-57.84,'of',11043,100.1,0],
+  ['montevideo','Montevideo',-34.90,-56.19,'of',17470,102.4,0],
+  ['posada','Posada B&B',-34.95,-54.96,'of',7535,84.8,0],
+];
+const QCL={tp:'#1A9E6E',ow:'#D07A10',of:'#F04B24',br:'#C0392B'};
+const QCN={tp:'Top Performer',ow:'Watch Exp.',of:'Op.Revenue',br:'Brand Risk'};
+let _lmap=null;
+function buildGeoMap(){
+  const el=document.getElementById('leaflet-map');if(!el)return;
+  if(_lmap){_lmap.invalidateSize();return;}
+  if(typeof L==='undefined'){
+    el.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;font-size:14px">⏳ Cargando mapa… requiere conexión</div>';
+    setTimeout(buildGeoMap,1500);return;
+  }
+  _lmap=L.map('leaflet-map',{center:[5,-78],zoom:4});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    {attribution:'© OpenStreetMap © CartoDB',subdomains:'abcd',maxZoom:14}).addTo(_lmap);
+  GEO_PROPS.forEach(([pid,name,lat,lng,qc,rev,pace,n1])=>{
+    const col=QCL[qc],r=Math.max(8,Math.sqrt(rev/900));
+    if(n1>0)L.circleMarker([lat,lng],{radius:r+6,fillColor:'transparent',color:'#C0392B',weight:2,opacity:.7,fillOpacity:0,dashArray:'5 4'}).addTo(_lmap);
+    const m=L.circleMarker([lat,lng],{radius:r,fillColor:col,color:'#fff',weight:2,opacity:1,fillOpacity:.85}).addTo(_lmap);
+    m.bindTooltip('<strong>'+name+'</strong> · $'+Math.round(rev/1000)+'K · '+pace.toFixed(0)+'%'+(n1>0?' 🚨':''),{direction:'top',className:'viajero-tt',opacity:1});
+    const pc=pace>=100?'#1A9E6E':pace>=85?'#D07A10':'#C0392B';
+    m.bindPopup('<div style="font-family:DM Sans,sans-serif;min-width:180px">'+
+      '<div style="font-size:14px;font-weight:800;margin-bottom:5px">'+name+(n1>0?' <span style=color:#C0392B>🚨 '+n1+' N1</span>':'')+'</div>'+
+      '<span style="background:'+col+'22;color:'+col+';border:1px solid '+col+';padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700">'+QCN[qc]+'</span>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">'+
+        '<div style="background:#f6f5f3;border-radius:5px;padding:7px;text-align:center"><div style="color:#888;font-size:9px">REV MTD</div><div style="font-weight:800;font-size:15px">$'+Math.round(rev/1000)+'K</div></div>'+
+        '<div style="background:#f6f5f3;border-radius:5px;padding:7px;text-align:center"><div style="color:#888;font-size:9px">PACE</div><div style="font-weight:800;font-size:15px;color:'+pc+'">'+pace.toFixed(0)+'%</div></div>'+
+      '</div>'+
+      '<div onclick="openPropDrawer(\"'+pid+'\")" style="background:#F04B24;color:#fff;text-align:center;padding:7px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;margin-top:8px">Ver ficha ejecutiva &rarr;</div>'+
+    '</div>',{maxWidth:220,className:'viajero-popup'});
+  });
+  _lmap.fitBounds(L.latLngBounds(GEO_PROPS.map(p=>[p[2],p[3]])),{padding:[40,40]});
+}
+
+
+
+const REVIEWS_N1=[
+  {pid:'miami',      nivel:'N1',ota:'Booking.com',stars:0.5,resp:false,texto:'Bad: se te roban cosas en el hostel.',categoria:'Robo/Seguridad'},
+  {pid:'tayrona',    nivel:'N1',ota:'Booking.com',stars:0.5,resp:false,texto:'Bad: políticas de checkout abusivas y no comunicadas. Sientes que te estafan al salir.',categoria:'Fraude/Políticas'},
+  {pid:'tayrona',    nivel:'N1',ota:'Google',stars:1,resp:false,texto:'Unclear hidden rules and excessive fees — very dishonest, felt like a scam.',categoria:'Fraude/Políticas'},
+  {pid:'tayrona',    nivel:'N1',ota:'Google',stars:1,resp:false,texto:'El servicio es pésimo, recepcionistas burlándose de quejas. No hay agua caliente y lo ocultan.',categoria:'Personal/Servicio'},
+  {pid:'tayrona',    nivel:'N1',ota:'Google',stars:2,resp:false,texto:'Sin agua caliente en privado. Ruido extremo de habitaciones compartidas. Piscina cerrada sin aviso.',categoria:'Infraestructura'},
+  {pid:'cascoviejo', nivel:'N1',ota:'Booking.com',stars:0.5,resp:true,texto:'Es imposible dormir. Ruido hasta las 6-7am de la calle y del rooftop. Las habitaciones no están aisladas.',categoria:'Ruido'},
+  {pid:'cascoviejo', nivel:'N1',ota:'Expedia',stars:1,resp:false,texto:'If you ever want to sleep, do not stay here. The noise from nightclubs is unbearably loud till sunrise.',categoria:'Ruido'},
+  {pid:'cascoviejo', nivel:'N2',ota:'Booking.com',stars:0.5,resp:true,texto:'Room flooded with toilet water and ruined my belongings. Staff offered $25 compensation.',categoria:'Infraestructura'},
+  {pid:'montevideo', nivel:'N1',ota:'Booking.com',stars:0.5,resp:false,texto:'El personal no mantenía orden. Gente sucia y desordenada, malos olores. Me cobraron de más por salir tarde.',categoria:'Personal/Limpieza'},
+  {pid:'oaxaca',     nivel:'N1',ota:'Booking.com',stars:1,resp:false,texto:'Los voluntarios no eran amigables, groseros. Instalaciones decentes pero experiencia de servicio muy negativa.',categoria:'Personal/Servicio'},
+  {pid:'cartagena',  nivel:'N1',ota:'Google',stars:1,resp:false,texto:'No se puede llamar hotel. Es una estafa. Sin agua un día entero, sin WiFi 4 días, personas ajenas entrando.',categoria:'Infraestructura/Seguridad'},
+  {pid:'cartagena',  nivel:'N1',ota:'HostelWorld',stars:2.2,resp:false,texto:'No water for a day — no showers, no toilets. Homeless people wandering around. No Wi-Fi for 4 days.',categoria:'Infraestructura'},
+  {pid:'bsas',       nivel:'N1',ota:'Booking.com',stars:1,resp:false,texto:'Mold everywhere. Cockroaches in multiple rooms. No hot water for 3 days. Staff completely unhelpful.',categoria:'Limpieza/Infraestructura'},
+  {pid:'cdmx',       nivel:'N1',ota:'Google',stars:2,resp:false,texto:'Booked 6-bed dorm. Sheets were clearly not washed. Bathrooms disgusting. Would not recommend.',categoria:'Limpieza'},
+  {pid:'sanandres',nivel:'N2',ota:'Booking.com',stars:1,resp:false,texto:'Disgusting bathrooms and kitchen. Loud parties all night.',categoria:'Limpieza/Ruido'},
+];
+
+const CONV_RATIO={
+  tayrona:0.041,
+  medellin:0.027,
+  getsemani:0.024,
+  cartagena:0.019,
+  sanandres:0.017,
+  guatape:0.017,
+  bogota:0.029,
+  salento:0.027,
+  santamarta:0.014,
+  cali:0.005,
+  miami:0.042,
+  cascoviejo:0.051,
+  lafortuna:0.03,
+  sanjose:0.027,
+  bacalar:0.008,
+  cdmx:0.017,
+  oaxaca:0.03,
+  puertoesc:0.0,
+  sayulita:0.005,
+  barranco:0.025,
+  cusco:0.032,
+  bsas:0.0,
+  paracas:0.042,
+  huacachina:0.034,
+  arequipa:0.008,
+  quito:0.0,
+  colonia:0.0,
+  montevideo:0.0,
+  posada:0.0,
+};
+// ── SORTABLE REVINATE TABLE ───────────────────────────────────
+let _revSortCol=2, _revSortAsc=false;
+function srtRevPilares(col){
+  if(_revSortCol===col) _revSortAsc=!_revSortAsc;
+  else { _revSortCol=col; _revSortAsc=(col===0); }
+  document.querySelectorAll('#tp-revinate .sth').forEach(th=>th.classList.remove('asc','desc'));
+  const ths=document.querySelectorAll('#tp-revinate .sth');
+  const colMap={0:0,2:1,3:2,4:3,5:4,6:5,7:6,8:7};
+  const ti=colMap[col];
+  if(ti!=null&&ths[ti]) ths[ti].classList.add(_revSortAsc?'asc':'desc');
+  buildRevinate();
+}
+
+// ── SORTABLE REVENUE TABLE ────────────────────────────────────
+let _revRevSortCol=0, _revRevSortAsc=true;
+function srtRevTable(col){
+  if(_revRevSortCol===col) _revRevSortAsc=!_revRevSortAsc;
+  else { _revRevSortCol=col; _revRevSortAsc=false; }
+  document.querySelectorAll('#tp-rev .sth').forEach(th=>th.classList.remove('asc','desc'));
+  const ths=document.querySelectorAll('#tp-rev .sth');
+  if(ths[col]) ths[col].classList.add(_revRevSortAsc?'asc':'desc');
+  buildRev();
+}
+
+// ── UPGRADES PROGRAM ─────────────────────────────────────────
+const UPS_DATA=[
+  // Source: Power BI Upgrades Abril 2026 · 1-12 · USD
+  // Total=$2,010.2 · Privadas=$1,500.3 (49 uds) · Dormitorio=$509.9 (2 uds)
+  {pid:'lafortuna', n:'La Fortuna',    r:'mx', total:446.0, priv:328.0, dorm:118.0, priv_uds:8,  dorm_uds:1},
+  {pid:'arequipa',  n:'Arequipa',      r:'pe', total:313.6, priv:204.2, dorm:109.4, priv_uds:5,  dorm_uds:1},
+  {pid:'bacalar',   n:'Bacalar',       r:'mx', total:272.4, priv:234.7, dorm:37.7,  priv_uds:7,  dorm_uds:0},
+  {pid:'paracas',   n:'Paracas',       r:'pe', total:154.3, priv:142.6, dorm:11.7,  priv_uds:4,  dorm_uds:0},
+  {pid:'medellin',  n:'Medellín',      r:'co', total:138.0, priv:138.0, dorm:0,     priv_uds:3,  dorm_uds:0},
+  {pid:'salento',   n:'Salento',       r:'co', total:136.7, priv:114.8, dorm:21.9,  priv_uds:5,  dorm_uds:0},
+  {pid:'sanjose',   n:'San José',      r:'mx', total:89.0,  priv:85.0,  dorm:4.0,   priv_uds:7,  dorm_uds:0},
+  {pid:'bsas',      n:'Buenos Aires',  r:'pe', total:81.0,  priv:81.0,  dorm:0,     priv_uds:2,  dorm_uds:0},
+  {pid:'cdmx',      n:'CDMX',          r:'mx', total:70.5,  priv:9.8,   dorm:60.7,  priv_uds:1,  dorm_uds:0},
+  {pid:'santamarta',n:'Santa Marta',   r:'co', total:70.4,  priv:70.4,  dorm:0,     priv_uds:2,  dorm_uds:0},
+  {pid:'getsemani', n:'Getsemaní',     r:'co', total:57.4,  priv:0,     dorm:57.4,  priv_uds:0,  dorm_uds:1},
+  {pid:'bogota',    n:'Bogotá',        r:'co', total:54.7,  priv:41.0,  dorm:13.7,  priv_uds:2,  dorm_uds:0},
+  {pid:'guatape',   n:'Guatapé',       r:'co', total:41.0,  priv:41.0,  dorm:0,     priv_uds:3,  dorm_uds:0},
+  {pid:'barranco',  n:'Barranco',      r:'pe', total:35.2,  priv:0,     dorm:35.2,  priv_uds:0,  dorm_uds:0},
+  {pid:'cartagena', n:'Cartagena C.',  r:'co', total:32.8,  priv:0,     dorm:32.8,  priv_uds:0,  dorm_uds:0},
+  {pid:'puertoesc', n:'Pto.Escondido', r:'mx', total:9.8,   priv:9.8,   dorm:0,     priv_uds:0,  dorm_uds:0},
+  {pid:'colonia',   n:'Colonia',       r:'pe', total:5.8,   priv:0,     dorm:5.8,   priv_uds:0,  dorm_uds:0},
+  {pid:'cali',      n:'Cali',          r:'co', total:1.6,   priv:0,     dorm:1.6,   priv_uds:0,  dorm_uds:0},
+];
+const TOTAL_UPS=1541.8;
+const RC_UPS={co:'#2563EB',mi:'#7C3AED',mx:'#059669',pe:'#D97706'};
+
+function buildUpgrades(){
+  const srt=CReg==='all'?UPS_DATA:UPS_DATA.filter(u=>u.r===CReg);
+
+  // ── Bar chart ──────────────────────────────────────────────
+  const cb=$('c-ups-bars');
+  if(cb){dc('c-ups-bars');
+    CI['c-ups-bars']=new Chart(cb,{type:'bar',
+      data:{
+        labels:srt.map(u=>u.n),
+        datasets:[
+          {label:'Privadas',data:srt.map(u=>u.priv),
+           backgroundColor:srt.map(u=>RC_UPS[u.r]+'BB'),
+           borderColor:srt.map(u=>RC_UPS[u.r]),borderWidth:1.5,borderRadius:4},
+          {label:'Dormitorio',data:srt.map(u=>u.dorm),
+           backgroundColor:srt.map(u=>RC_UPS[u.r]+'55'),
+           borderColor:srt.map(u=>RC_UPS[u.r]),borderWidth:1,borderRadius:4},
+        ]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},
+          tooltip:{...TIP,callbacks:{label:c=>c.dataset.label+': $'+c.parsed.x.toFixed(0)}}
+        },
+        scales:{
+          x:{stacked:false,ticks:{callback:v=>'$'+v,font:{size:9}},grid:{color:GC}},
+          y:{stacked:false,ticks:{font:{size:10}},grid:{display:false}}
+        }
+      }
+    });
+  }
+
+  // ── Donut chart ────────────────────────────────────────────
+  const cd=$('c-ups-type');
+  if(cd){dc('c-ups-type');
+    const totPriv=srt.reduce((s,u)=>s+u.priv,0);
+    const totDorm=srt.reduce((s,u)=>s+u.dorm,0);
+    const totReg={co:0,mi:0,mx:0,pe:0};
+    srt.forEach(u=>totReg[u.r]+=u.total);
+    CI['c-ups-type']=new Chart(cd,{type:'doughnut',
+      data:{
+        labels:['Privadas','Dormitorio','Colombia','Méx & CA','Perú/Sur'],
+        datasets:[
+          {label:'Tipo',data:[totPriv,totDorm,0,0,0],
+           backgroundColor:['#1A9E6E','#94A3B8','transparent','transparent','transparent'],
+           borderWidth:2},
+          {label:'Región',data:[0,0,totReg.co,totReg.mx,totReg.pe],
+           backgroundColor:['transparent','transparent','#2563EBBB','#059669BB','#D97706BB'],
+           borderWidth:2},
+        ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}},
+          tooltip:{...TIP,callbacks:{label:c=>' '+c.label+': $'+c.parsed.toFixed(0)}}
+        }
+      }
+    });
+  }
+
+  // ── Table ──────────────────────────────────────────────────
+  const tb=$('ups-tbody');
+  if(tb){
+    const grandTotal=srt.reduce((s,u)=>s+u.total,0);
+    tb.innerHTML=srt.map(u=>`
+      <tr style="cursor:pointer" onclick="openPropDrawer('${u.pid}')"
+          onmouseover="this.style.background='var(--gray-l)'"
+          onmouseout="this.style.background=''">
+        <td><strong>${u.n}</strong></td>
+        <td><span class="rbg reg-${u.r}" style="font-size:9px">${RF[u.r]} ${RN[u.r]}</span></td>
+        <td style="text-align:right;color:${u.priv>0?'var(--ok)':'var(--gray)'}">${u.priv>0?'$'+u.priv.toFixed(0):'—'}</td>
+        <td style="text-align:right;color:${u.dorm>0?'var(--purple)':'var(--gray)'}">${u.dorm>0?'$'+u.dorm.toFixed(0):'—'}</td>
+        <td style="text-align:right;font-weight:800">$${u.total.toFixed(0)}</td>
+        <td style="text-align:right;color:var(--gray)">${grandTotal>0?(u.total/grandTotal*100).toFixed(1)+'%':'—'}</td>
+      </tr>`).join('');
+  }
+}
+
+
+
+
+
+// ── INIT ──────────────────────────────────
+buildPropList();
+buildSbKpi();
+window.addEventListener('DOMContentLoaded', function(){
+  buildPulse();
+});
+
+</script>
+
+  </div>
+</div>
+</body>
+</html>
